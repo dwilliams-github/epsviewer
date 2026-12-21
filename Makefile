@@ -23,16 +23,15 @@ all: debug
 $(GS_LIB):
 	scripts/build-ghostscript.sh
 
-EPSViewer.xcodeproj: project.yml
-	xcodegen generate
+# Regenerated on every build (about a second): picks up new source files too.
+project:
+	xcodegen generate --quiet
 
-project: EPSViewer.xcodeproj
-
-debug: $(GS_LIB) EPSViewer.xcodeproj
+debug: $(GS_LIB) project
 	xcodebuild -project EPSViewer.xcodeproj -scheme EPSViewer -configuration Debug \
 		-derivedDataPath $(DERIVED) $(SIGN_FLAGS) build
 
-release: $(GS_LIB) EPSViewer.xcodeproj
+release: $(GS_LIB) project
 	xcodebuild -project EPSViewer.xcodeproj -scheme EPSViewer -configuration Release \
 		-derivedDataPath $(DERIVED) $(SIGN_FLAGS) build
 

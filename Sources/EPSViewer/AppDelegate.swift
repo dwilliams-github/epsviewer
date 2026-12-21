@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Receives `epsviewer://batch/<id>` from the Finder Quick Actions and opens a batch window.
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var batchWindows: [NSWindow] = []
 
@@ -25,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                               backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.title = request.action == .convert ? "Convert to PDF" : "Repair EPS Files"
-        window.contentViewController = NSHostingController(rootView: BatchView(request: request) { [weak window] in
+        window.contentViewController = NSHostingController(rootView: BatchView(job: BatchJob(request: request)) { [weak window] in
             window?.close()
         })
         window.setContentSize(NSSize(width: 640, height: 440))

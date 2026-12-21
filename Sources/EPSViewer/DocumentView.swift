@@ -82,21 +82,16 @@ struct DocumentView: View {
     }
 
     private func render() async {
-        let data = document.data
-        let result = await Task.detached(priority: .userInitiated) {
-            Swift.Result { try PostScriptConverter.pdf(from: data) }
-        }.value
-
-        switch result {
-        case .success(let output):
+        do {
+            let output = try await RenderService.pdf(from: document.data)
             if let pdf = PDFDocument(data: output.pdf) {
                 phase = .rendered(pdf, pdf: output.pdf, log: output.log)
             } else {
                 phase = .failed("Ghostscript's PDF output could not be read.", log: output.log)
             }
-        case .failure(let error as GhostscriptError):
-            phase = .failed(error.localizedDescription, log: error.log)
-        case .failure(let error):
+        } catch let error as RenderService.RenderError {
+            phase = .failed(error.message, log: error.log)
+        } catch {
             phase = .failed(error.localizedDescription, log: "")
         }
     }

@@ -41,6 +41,7 @@ targets:
       - target: EPSThumbnail
       - target: ConvertAction
       - target: RepairAction
+      - target: GhostscriptService
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer
@@ -72,8 +73,11 @@ targets:
     entitlements:
       path: Sources/EPSViewer/EPSViewer.entitlements
       properties:
-        # Not sandboxed: distributed outside the App Store, and batch work needs to
-        # create folders and rename files next to the ones selected in Finder.
+        # Sandboxed. Batch work asks for access to the selected files' folders once
+        # (Open dialog), remembered as security-scoped bookmarks.
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.files.bookmarks.app-scope: true
         com.apple.security.application-groups:
           - $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
 
@@ -138,7 +142,7 @@ targets:
   ConvertAction:
     type: app-extension
     platform: macOS
-    sources: [Sources/BatchAction, Sources/Shared]
+    sources: [Sources/BatchAction, Sources/Shared/BatchRequest.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.ConvertAction
@@ -156,8 +160,9 @@ targets:
             NSExtensionServiceAllowsFinderPreviewItem: true
             NSExtensionServiceFinderPreviewIconName: NSActionTemplate
             NSExtensionServiceAllowsTouchBarItem: false
-            # EPS/PostScript, plain text (classic Mac EPS typed 'TEXT'), or folders.
-            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $e, SUBQUERY($e.attachments, $a, ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.encapsulated-postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.folder").@count >= 1).@count >= 1'
+            # Files only (recursive selection is done in Finder): EPS/PostScript, or
+            # plain text (classic Mac EPS saved with type 'TEXT').
+            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $e, SUBQUERY($e.attachments, $a, ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.encapsulated-postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text").@count >= 1).@count >= 1'
     entitlements:
       path: Sources/ConvertAction/ConvertAction.entitlements
       properties:
@@ -169,7 +174,7 @@ targets:
   RepairAction:
     type: app-extension
     platform: macOS
-    sources: [Sources/BatchAction, Sources/Shared]
+    sources: [Sources/BatchAction, Sources/Shared/BatchRequest.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.RepairAction
@@ -187,11 +192,30 @@ targets:
             NSExtensionServiceAllowsFinderPreviewItem: true
             NSExtensionServiceFinderPreviewIconName: NSActionTemplate
             NSExtensionServiceAllowsTouchBarItem: false
-            # EPS/PostScript, plain text (classic Mac EPS typed 'TEXT'), or folders.
-            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $e, SUBQUERY($e.attachments, $a, ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.encapsulated-postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.folder").@count >= 1).@count >= 1'
+            # Files only (recursive selection is done in Finder): EPS/PostScript, or
+            # plain text (classic Mac EPS saved with type 'TEXT').
+            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $e, SUBQUERY($e.attachments, $a, ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.encapsulated-postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text").@count >= 1).@count >= 1'
     entitlements:
       path: Sources/RepairAction/RepairAction.entitlements
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.application-groups:
           - $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
+
+  # Runs Ghostscript in its own sandbox with no file or network access.
+  GhostscriptService:
+    type: xpc-service
+    platform: macOS
+    sources: [Sources/GhostscriptService, Sources/Shared/GhostscriptServiceProtocol.swift]
+    dependencies:
+      - target: GSKit
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.GhostscriptService
+        GENERATE_INFOPLIST_FILE: YES
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks @executable_path/../../../../Frameworks"
+    entitlements:
+      path: Sources/GhostscriptService/GhostscriptService.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
