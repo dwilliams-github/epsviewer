@@ -14,8 +14,8 @@ often have no extension and are identified only by their old type code (or not a
    whatever the user selects: files picked by hand, search results, an expanded list
    view. The app never builds its own file browser.
 3. **Originals are never changed without being asked.** Convert only creates new
-   files. Repair changes names and type codes, but only after showing its plan
-   and getting a confirmation.
+   files. Repair changes only the type code (never the name, contents or dates),
+   and only after showing its plan and getting a confirmation.
 4. **Untrusted PostScript runs with no privileges.** PostScript is a programming
    language, and Ghostscript has had escapes from its `-dSAFER` mode. It runs in a
    process that cannot touch files or the network.
@@ -63,10 +63,18 @@ the selected paths) into the shared app-group container, then opens
 - Non-PostScript files are listed as skipped.
 
 ### Repair EPS Files (Quick Action)
-For PostScript files that macOS does not recognise, or that have no proper extension:
-- **Type code**: set `EPSF` on EPS files (keeps the name; only macOS reads it).
-- **Extension**: add `.eps` / `.ps`. A trailing " EPS" becomes the extension:
-  `moraf EPS` → `moraf.eps`.
+Sets the classic Mac type code `EPSF` on EPS files that macOS does not recognise as
+EPS (e.g. classic files saved with type `TEXT`). Names are never changed, so
+references to the files (e.g. FrameMaker documents importing figures by path) keep working.
+
+- `EPSF` is the only type code macOS maps to EPS (`com.adobe.encapsulated-postscript`);
+  setting it is enough for Finder, Quick Look, Spotlight and Open With.
+- Files already recognised (by extension or type code) are left alone.
+- PostScript *documents* without a `.ps` extension cannot be repaired this way:
+  macOS maps no type code to PostScript. They are listed as skipped, with the reason.
+  (They still open in EPS Viewer, which identifies files by content.)
+- The type code is kept by Finder copies, `cp`, `ditto` and Finder's Compress; it is
+  lost by plain `zip`, git and non-Mac systems. The PDFs from Convert are the portable copies.
 
 ### Batch window (shared by both actions)
 **Plan → confirm → run → results.**
@@ -74,14 +82,10 @@ For PostScript files that macOS does not recognise, or that have no proper exten
 2. If needed, ask for access to the folders involved (one Open dialog per folder,
    already pointing at it, remembered afterwards).
 3. Run with progress and Cancel.
-4. Results: counts, failures with Ghostscript's message. Repair keeps a record
-   of what it changed, for undo.
+4. Results: counts, failures with Ghostscript's message. Repair records each
+   file's previous type code, for undo.
 
 ## Open questions
-- Repair: should renaming be optional (on by default or not)? Renaming breaks
-  references to the files, e.g. FrameMaker documents that import the figures by path.
-- Repair: leave files that already work alone? (`.eps-mt` files are recognised
-  through their `EPSF` type code.)
 - Viewer: "reverse page order" for documents printed back to front by old
   LaserWriter drivers.
 
