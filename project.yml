@@ -1,0 +1,127 @@
+name: EPSViewer
+
+options:
+  bundleIdPrefix: com.davidwilliams
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: U62T444BU5
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    # GSKit imports Ghostscript's C module internally; clients still need to find it.
+    SWIFT_INCLUDE_PATHS: $(SRCROOT)/Vendor/ghostscript/include
+
+targets:
+  # Ghostscript wrapper shared by the app and both Quick Look extensions.
+  GSKit:
+    type: framework
+    platform: macOS
+    sources: [Sources/GSKit]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.GSKit
+        GENERATE_INFOPLIST_FILE: YES
+        LIBRARY_SEARCH_PATHS: $(SRCROOT)/Vendor/ghostscript/lib
+        SKIP_INSTALL: YES
+
+  EPSViewer:
+    type: application
+    platform: macOS
+    sources: [Sources/EPSViewer]
+    dependencies:
+      - target: GSKit
+      - target: EPSPreview
+      - target: EPSThumbnail
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer
+        PRODUCT_NAME: EPS Viewer
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.graphics-design
+    info:
+      path: Sources/EPSViewer/Info.plist
+      properties:
+        CFBundleDisplayName: EPS Viewer
+        NSHumanReadableCopyright: "EPS Viewer is free software under the GNU AGPL-3.0. Includes Ghostscript © Artifex Software, Inc."
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Encapsulated PostScript
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Default
+            LSItemContentTypes: [com.adobe.encapsulated-postscript]
+          - CFBundleTypeName: PostScript
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Default
+            LSItemContentTypes: [com.adobe.postscript]
+          # Lets File > Open accept extensionless classic Mac files; content decides.
+          - CFBundleTypeName: Any File
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: None
+            LSItemContentTypes: [public.data]
+    entitlements:
+      path: Sources/EPSViewer/EPSViewer.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+
+  EPSPreview:
+    type: app-extension
+    platform: macOS
+    sources: [Sources/EPSPreview]
+    dependencies:
+      - target: GSKit
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.Preview
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks @executable_path/../../../../Frameworks"
+    info:
+      path: Sources/EPSPreview/Info.plist
+      properties:
+        CFBundleDisplayName: EPS Preview
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.preview
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PreviewProvider
+          NSExtensionAttributes:
+            QLIsDataBasedPreview: true
+            QLSupportsSearchableItems: false
+            QLSupportedContentTypes:
+              - com.adobe.encapsulated-postscript
+              - com.adobe.postscript
+    entitlements:
+      path: Sources/EPSPreview/EPSPreview.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+
+  EPSThumbnail:
+    type: app-extension
+    platform: macOS
+    sources: [Sources/EPSThumbnail]
+    dependencies:
+      - target: GSKit
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.Thumbnail
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks @executable_path/../../../../Frameworks"
+    info:
+      path: Sources/EPSThumbnail/Info.plist
+      properties:
+        CFBundleDisplayName: EPS Thumbnail
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.quicklook.thumbnail
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ThumbnailProvider
+          NSExtensionAttributes:
+            QLThumbnailMinimumDimension: 0
+            QLSupportedContentTypes:
+              - com.adobe.encapsulated-postscript
+              - com.adobe.postscript
+    entitlements:
+      path: Sources/EPSThumbnail/EPSThumbnail.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
