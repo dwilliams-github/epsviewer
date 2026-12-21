@@ -57,8 +57,21 @@
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.davidwilliams.EPSViewer.batch</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>epsviewer</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>EPSAppGroup</key>
+	<string>$(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>EPS Viewer is free software under the GNU AGPL-3.0. Includes Ghostscript © Artifex Software, Inc.</string>
 </dict>

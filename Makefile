@@ -39,7 +39,9 @@ release: $(GS_LIB) EPSViewer.xcodeproj
 register:
 	$(LSREGISTER) -f -R "$(APP_DEBUG)"
 	pluginkit -a "$(APP_DEBUG)/Contents/PlugIns/EPSPreview.appex" \
-	             "$(APP_DEBUG)/Contents/PlugIns/EPSThumbnail.appex"
+	             "$(APP_DEBUG)/Contents/PlugIns/EPSThumbnail.appex" \
+	             "$(APP_DEBUG)/Contents/PlugIns/ConvertAction.appex" \
+	             "$(APP_DEBUG)/Contents/PlugIns/RepairAction.appex"
 	# Drop Quick Look's cached extension records (stale after a clean rebuild).
 	qlmanage -r >/dev/null 2>&1; qlmanage -r cache >/dev/null 2>&1
 

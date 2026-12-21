@@ -34,11 +34,13 @@ targets:
   EPSViewer:
     type: application
     platform: macOS
-    sources: [Sources/EPSViewer]
+    sources: [Sources/EPSViewer, Sources/Shared]
     dependencies:
       - target: GSKit
       - target: EPSPreview
       - target: EPSThumbnail
+      - target: ConvertAction
+      - target: RepairAction
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer
@@ -48,6 +50,10 @@ targets:
       path: Sources/EPSViewer/Info.plist
       properties:
         CFBundleDisplayName: EPS Viewer
+        EPSAppGroup: $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
+        CFBundleURLTypes:
+          - CFBundleURLName: com.davidwilliams.EPSViewer.batch
+            CFBundleURLSchemes: [epsviewer]
         NSHumanReadableCopyright: "EPS Viewer is free software under the GNU AGPL-3.0. Includes Ghostscript © Artifex Software, Inc."
         CFBundleDocumentTypes:
           - CFBundleTypeName: Encapsulated PostScript
@@ -66,8 +72,10 @@ targets:
     entitlements:
       path: Sources/EPSViewer/EPSViewer.entitlements
       properties:
-        com.apple.security.app-sandbox: true
-        com.apple.security.files.user-selected.read-write: true
+        # Not sandboxed: distributed outside the App Store, and batch work needs to
+        # create folders and rename files next to the ones selected in Finder.
+        com.apple.security.application-groups:
+          - $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
 
   EPSPreview:
     type: app-extension
@@ -125,3 +133,65 @@ targets:
       path: Sources/EPSThumbnail/EPSThumbnail.entitlements
       properties:
         com.apple.security.app-sandbox: true
+
+  # Finder Quick Action: hands the selection to the app (see Sources/BatchAction).
+  ConvertAction:
+    type: app-extension
+    platform: macOS
+    sources: [Sources/BatchAction, Sources/Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.ConvertAction
+    info:
+      path: Sources/ConvertAction/Info.plist
+      properties:
+        CFBundleDisplayName: Convert to PDF
+        EPSBatchAction: convert
+        EPSAppGroup: $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionRequestHandler
+          NSExtensionAttributes:
+            NSExtensionServiceRoleType: NSExtensionServiceRoleTypeEditor
+            NSExtensionServiceAllowsFinderPreviewItem: true
+            NSExtensionServiceFinderPreviewIconName: NSActionTemplate
+            NSExtensionServiceAllowsTouchBarItem: false
+            # EPS/PostScript, plain text (classic Mac EPS typed 'TEXT'), or folders.
+            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $e, SUBQUERY($e.attachments, $a, ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.encapsulated-postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.folder").@count >= 1).@count >= 1'
+    entitlements:
+      path: Sources/ConvertAction/ConvertAction.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
+
+  # Finder Quick Action: hands the selection to the app (see Sources/BatchAction).
+  RepairAction:
+    type: app-extension
+    platform: macOS
+    sources: [Sources/BatchAction, Sources/Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.RepairAction
+    info:
+      path: Sources/RepairAction/Info.plist
+      properties:
+        CFBundleDisplayName: Repair EPS Files
+        EPSBatchAction: repair
+        EPSAppGroup: $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionRequestHandler
+          NSExtensionAttributes:
+            NSExtensionServiceRoleType: NSExtensionServiceRoleTypeEditor
+            NSExtensionServiceAllowsFinderPreviewItem: true
+            NSExtensionServiceFinderPreviewIconName: NSActionTemplate
+            NSExtensionServiceAllowsTouchBarItem: false
+            # EPS/PostScript, plain text (classic Mac EPS typed 'TEXT'), or folders.
+            NSExtensionActivationRule: 'SUBQUERY(extensionItems, $e, SUBQUERY($e.attachments, $a, ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.encapsulated-postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "com.adobe.postscript" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text" OR ANY $a.registeredTypeIdentifiers UTI-CONFORMS-TO "public.folder").@count >= 1).@count >= 1'
+    entitlements:
+      path: Sources/RepairAction/RepairAction.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
