@@ -1,7 +1,7 @@
 # EPS Viewer — build helpers.
 #   make            build Ghostscript (first time only), generate the project, build Debug
 #   make release    Release build
-#   make register   register the built app's Quick Look extensions with the system
+#   make register   register the built app's Quick Look extensions and reset Quick Look
 #   make clean      remove Xcode build products (keeps the Ghostscript build)
 
 DERIVED   = build/DerivedData
@@ -40,6 +40,8 @@ register:
 	$(LSREGISTER) -f -R "$(APP_DEBUG)"
 	pluginkit -a "$(APP_DEBUG)/Contents/PlugIns/EPSPreview.appex" \
 	             "$(APP_DEBUG)/Contents/PlugIns/EPSThumbnail.appex"
+	# Drop Quick Look's cached extension records (stale after a clean rebuild).
+	qlmanage -r >/dev/null 2>&1; qlmanage -r cache >/dev/null 2>&1
 
 clean:
 	rm -rf $(DERIVED)
