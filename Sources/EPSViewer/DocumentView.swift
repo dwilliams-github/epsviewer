@@ -15,10 +15,14 @@ struct DocumentView: View {
     @State private var phase = Phase.rendering
     @State private var showingInfo = false
     @State private var exporting = false
+    @State private var window: NSWindow?
+    @State private var fitted = false
 
     var body: some View {
         content
-            .frame(minWidth: 400, minHeight: 300)
+            .frame(minWidth: WindowFitting.minimumContentSize.width,
+                   minHeight: WindowFitting.minimumContentSize.height)
+            .background(WindowAccessor { window = $0; fitWindowToPage() })
             .task { await render() }
             .toolbar {
                 ToolbarItemGroup {
@@ -81,11 +85,21 @@ struct DocumentView: View {
             : url.lastPathComponent
     }
 
+    /// Once, when both the window and the rendered page are known: size the window to the page.
+    private func fitWindowToPage() {
+        guard !fitted, let window, case .rendered(let pdf, _, _) = phase, let page = pdf.page(at: 0) else { return }
+        fitted = true
+        var size = page.bounds(for: .cropBox).size
+        if page.rotation % 180 != 0 { size = CGSize(width: size.height, height: size.width) }
+        WindowFitting.fit(window, toPage: size)
+    }
+
     private func render() async {
         do {
             let output = try await RenderService.pdf(from: document.data)
             if let pdf = PDFDocument(data: output.pdf) {
                 phase = .rendered(pdf, pdf: output.pdf, log: output.log)
+                fitWindowToPage()
             } else {
                 phase = .failed("Ghostscript's PDF output could not be read.", log: output.log)
             }
