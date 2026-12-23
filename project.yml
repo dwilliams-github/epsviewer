@@ -213,8 +213,14 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.GhostscriptService
-        GENERATE_INFOPLIST_FILE: YES
         LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks @executable_path/../../../../Frameworks"
+    info:
+      path: Sources/GhostscriptService/Info.plist
+      properties:
+        CFBundleDisplayName: GhostscriptService
+        # Required for launchd to register the service in the app's XPC domain.
+        XPCService:
+          ServiceType: Application
     entitlements:
       path: Sources/GhostscriptService/GhostscriptService.entitlements
       properties:
