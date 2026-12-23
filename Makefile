@@ -1,5 +1,7 @@
 # EPS Viewer — build helpers.
 #   make            build Ghostscript (first time only), generate the project, build Debug
+#   make test       run the unit tests
+#   make check      check the built app's structure, Info.plist keys, entitlements, signature
 #   make release    Release build
 #   make register   register the built app's Quick Look extensions and reset Quick Look
 #   make clean      remove Xcode build products (keeps the Ghostscript build)
@@ -16,7 +18,7 @@ else
 SIGN_FLAGS = -allowProvisioningUpdates
 endif
 
-.PHONY: all debug release project register clean
+.PHONY: all debug release project register clean test check
 
 all: debug
 
@@ -34,6 +36,13 @@ debug: $(GS_LIB) project
 release: $(GS_LIB) project
 	xcodebuild -project EPSViewer.xcodeproj -scheme EPSViewer -configuration Release \
 		-derivedDataPath $(DERIVED) $(SIGN_FLAGS) build
+
+test: $(GS_LIB) project
+	xcodebuild -project EPSViewer.xcodeproj -scheme EPSViewer -destination 'platform=macOS' \
+		-derivedDataPath $(DERIVED) $(SIGN_FLAGS) test
+
+check:
+	scripts/check-bundle.sh "$(APP_DEBUG)"
 
 register:
 	$(LSREGISTER) -f -R "$(APP_DEBUG)"

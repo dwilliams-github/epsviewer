@@ -29,11 +29,8 @@ struct BatchItem: Identifiable {
     var willAct: Bool { status == .pending }
 }
 
+/// Builds the batch window's rows: file-system checks here, the rules themselves in GSKit.
 enum BatchPlanner {
-    /// Extensions replaced by ".pdf" when converting ("figure.eps" -> "figure.pdf").
-    static let postScriptExtensions: Set<String> = ["eps", "ps", "epsf", "epsi"]
-    static let epsfTypeCode: OSType = 0x4550_5346  // 'EPSF'
-
     static func plan(_ request: BatchRequest) -> [BatchItem] {
         let urls = request.paths.map { URL(fileURLWithPath: $0) }
         guard !urls.isEmpty else { return [] }
@@ -41,11 +38,7 @@ enum BatchPlanner {
         func display(_ url: URL) -> String {
             String(url.path.dropFirst(base.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         }
-
-        // Convert: a name two inputs would share ("likelihood", "likelihood.eps") is not used;
-        // both keep their full name instead.
-        var claims: [URL: Int] = [:]
-        for url in urls { claims[shortPDFURL(url), default: 0] += 1 }
+        let destinations = PDFNaming.destinations(for: urls)
 
         return urls.map { url in
             var isDir: ObjCBool = false
@@ -61,9 +54,7 @@ enum BatchPlanner {
 
             switch request.action {
             case .convert:
-                let short = shortPDFURL(url)
-                let destination = (claims[short] ?? 0) > 1
-                    ? url.appendingPathExtension("pdf") : short
+                guard let destination = destinations[url] else { return skipped(url, display(url), "No destination") }
                 if FileManager.default.fileExists(atPath: destination.path) {
                     return skipped(url, display(url), "\(destination.lastPathComponent) already exists", kind: info.kind)
                 }
@@ -71,29 +62,18 @@ enum BatchPlanner {
                                  plan: "→ \(destination.lastPathComponent)", destination: destination, status: .pending)
 
             case .repair:
-                if isRecognised(url) {
+                switch EPSRepair.decide(kind: info.kind, recognised: EPSRepair.isRecognised(url)) {
+                case .alreadyRecognised:
                     return skipped(url, display(url), "OK — already recognised", kind: info.kind)
-                }
-                if info.kind == .postScript {
+                case .noTypeCodeForPostScript:
                     return skipped(url, display(url), "PostScript document: macOS has no type code for it; add .ps in Finder",
                                    kind: info.kind)
+                case .setTypeCode:
+                    return BatchItem(id: url, displayPath: display(url), kind: info.kind,
+                                     plan: "Set type code EPSF", status: .pending)
                 }
-                return BatchItem(id: url, displayPath: display(url), kind: info.kind,
-                                 plan: "Set type code EPSF", status: .pending)
             }
         }
-    }
-
-    /// "figure.eps" -> "figure.pdf"; "moraf EPS" -> "moraf EPS.pdf"; "fig.eps-mt" -> "fig.eps-mt.pdf"
-    static func shortPDFURL(_ url: URL) -> URL {
-        let base = postScriptExtensions.contains(url.pathExtension.lowercased()) ? url.deletingPathExtension() : url
-        return base.appendingPathExtension("pdf")
-    }
-
-    /// Whether macOS already identifies the file as EPS or PostScript.
-    static func isRecognised(_ url: URL) -> Bool {
-        guard let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType else { return false }
-        return type.conforms(to: .encapsulatedPostScript) || type.conforms(to: .postScript)
     }
 
     private static func skipped(_ url: URL, _ display: String, _ reason: String, kind: PostScriptInfo.Kind? = nil) -> BatchItem {
@@ -161,8 +141,7 @@ final class BatchJob {
     func undo() {
         for index in items.indices {
             guard case .done = items[index].status, let previous = items[index].previousTypeCode else { continue }
-            try? FileManager.default.setAttributes([.hfsTypeCode: NSNumber(value: previous)],
-                                                   ofItemAtPath: items[index].url.path)
+            try? EPSRepair.setTypeCode(previous, of: items[index].url)
             items[index].status = .done("Restored")
         }
         phase = .undone
@@ -192,12 +171,10 @@ final class BatchJob {
     }
 
     private func repair(_ index: Int) {
-        let path = items[index].url.path
+        let url = items[index].url
         do {
-            let attributes = try FileManager.default.attributesOfItem(atPath: path)
-            items[index].previousTypeCode = (attributes[.hfsTypeCode] as? NSNumber)?.uint32Value ?? 0
-            try FileManager.default.setAttributes([.hfsTypeCode: NSNumber(value: BatchPlanner.epsfTypeCode)],
-                                                  ofItemAtPath: path)
+            items[index].previousTypeCode = try EPSRepair.typeCode(of: url)
+            try EPSRepair.setTypeCode(EPSRepair.epsfTypeCode, of: url)
             items[index].status = .done("Type code set to EPSF")
         } catch {
             items[index].status = .failed(error.localizedDescription)

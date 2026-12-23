@@ -1,5 +1,6 @@
 import AppKit
 import UniformTypeIdentifiers
+import GSKit
 
 /// Making EPS Viewer the default app for EPS and PostScript.
 ///

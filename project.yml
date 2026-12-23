@@ -34,6 +34,8 @@ targets:
   EPSViewer:
     type: application
     platform: macOS
+    scheme:
+      testTargets: [GSKitTests]
     sources: [Sources/EPSViewer, Sources/Shared]
     dependencies:
       - target: GSKit
@@ -225,3 +227,20 @@ targets:
       path: Sources/GhostscriptService/GhostscriptService.entitlements
       properties:
         com.apple.security.app-sandbox: true
+
+  # Unit tests for GSKit (Swift Testing). Fixtures are small handwritten PostScript files.
+  GSKitTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/GSKitTests
+        excludes: [Fixtures]
+      - path: Tests/GSKitTests/Fixtures
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: GSKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.GSKitTests
+        GENERATE_INFOPLIST_FILE: YES

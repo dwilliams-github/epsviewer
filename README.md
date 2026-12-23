@@ -28,6 +28,19 @@ make SIGN=adhoc      # same, without a developer certificate (this Mac only)
 make register        # register the Quick Look extensions from the build folder
 ```
 
+### Testing
+
+```sh
+make test            # unit tests (Swift Testing) for GSKit: header parsing, conversion,
+                     # PDF naming, repair rules — about a quarter of a second
+make check           # inspects the built app: components, Info.plist keys, entitlements,
+                     # sandboxing, linking, signatures
+```
+
+The tests use small handwritten PostScript files in `Tests/GSKitTests/Fixtures`; odd
+cases (classic Mac line endings, Mac Roman text, DOS binary headers) are built in the
+tests themselves. Logic worth testing lives in GSKit, not in the app target.
+
 `scripts/build-ghostscript.sh` downloads Ghostscript, checks its SHA-256, and builds a
 universal (arm64 + x86_64) static library into `Vendor/ghostscript/`. Ghostscript's
 PostScript resources and the standard 35 fonts (URW clones) are compiled into it.
@@ -39,11 +52,16 @@ PostScript resources and the standard 35 fonts (URW clones) are compiled into it
 
 | Path | What it is |
 |---|---|
-| `Sources/GSKit` | Framework: Swift wrapper for Ghostscript, DSC header parser, PS→PDF conversion |
+| `Sources/GSKit` | Framework: Ghostscript wrapper, DSC header parser, PS→PDF conversion, batch rules |
+| `Sources/GhostscriptService` | Sandboxed XPC service that runs Ghostscript for the app |
+| `Sources/BatchAction` | Finder Quick Actions (Convert to PDF, Repair EPS Files) |
+| `Sources/Shared` | Code compiled into several targets (XPC protocol, batch request hand-off) |
+| `Tests/GSKitTests` | Unit tests and fixtures |
 | `Sources/EPSViewer` | The SwiftUI viewer app |
 | `Sources/EPSPreview` | Quick Look preview extension |
 | `Sources/EPSThumbnail` | Quick Look thumbnail extension |
 | `scripts/build-ghostscript.sh` | Builds the Ghostscript static library |
+| `scripts/check-bundle.sh` | Checks a built app (`make check`) |
 | `eps2pdf-tree.sh` | Stand-alone script: convert a folder tree of PS/EPS to PDF (uses Homebrew `gs`) |
 
 ## Licence

@@ -2,12 +2,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 import GSKit
 
-extension UTType {
-    /// Declared by macOS; also assigned to classic Mac files with type code 'EPSF'.
-    static let encapsulatedPostScript = UTType("com.adobe.encapsulated-postscript") ?? .data
-    static let postScript = UTType("com.adobe.postscript") ?? .data
-}
-
 /// A read-only PostScript or EPS file.
 ///
 /// `.data` is readable too, so File > Open accepts extensionless classic Mac files
