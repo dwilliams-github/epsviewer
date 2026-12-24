@@ -67,6 +67,7 @@ PostScript resources and the standard 35 fonts (URW clones) are compiled into it
 | `Sources/EPSThumbnail` | Quick Look thumbnail extension |
 | `scripts/build-ghostscript.sh` | Builds the Ghostscript static library |
 | `scripts/check-bundle.sh` | Checks a built app (`make check`) |
+| `scripts/make-icon.swift` | Draws the app icon into `Sources/EPSViewer/Assets.xcassets` |
 | `eps2pdf-tree.sh` | Stand-alone script: convert a folder tree of PS/EPS to PDF (uses Homebrew `gs`) |
 
 ## Licence

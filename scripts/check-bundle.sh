@@ -49,6 +49,8 @@ check "user guide bundled for the Help menu" test -s "$contents/Resources/USER.m
 
 echo "== Info.plist"
 info="$contents/Info.plist"
+check "app icon compiled" test -s "$contents/Resources/Assets.car"
+check "app names its icon (CFBundleIconName = AppIcon)" plist_is "$info" CFBundleIconName AppIcon
 check "app declares the epsviewer URL scheme" plist_is "$info" CFBundleURLTypes.0.CFBundleURLSchemes.0 epsviewer
 check "app declares document types" plist_has "$info" CFBundleDocumentTypes
 group=$(plutil -extract EPSAppGroup raw -o - "$info" 2>/dev/null)
