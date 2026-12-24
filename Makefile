@@ -67,7 +67,7 @@ publish:
 	@test -f "$(RELEASE_ZIP)" || { echo "Run make package first"; exit 1; }
 	gh release create "v$(VERSION)" "$(RELEASE_ZIP)" "$(RELEASE_ZIP).sha256" \
 		--title "EPS Viewer $(VERSION)" \
-		--notes "Download EPS-Viewer-$(VERSION).zip, unzip it and move EPS Viewer to Applications. Requires macOS 14 or later, Apple silicon or Intel. See docs/USER.md for setup, including turning on the Finder Quick Actions."
+		--notes "Download EPS-Viewer-$(VERSION).zip below, unzip it and move EPS Viewer to Applications. Requires macOS 14 or later, Apple silicon or Intel. See Installing in the README for the one-time setup (default viewer, Finder Quick Actions)."
 
 clean:
 	rm -rf $(DERIVED)

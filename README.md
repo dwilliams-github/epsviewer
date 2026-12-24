@@ -29,6 +29,24 @@ I have kept various files for decades as I upgrade my computers. Recently, I not
 I couldn't read some of them anymore, which was a little sad. This project is one of
 several I had Claude write for me to fix this.
 
+## Installing
+
+1. Download **EPS-Viewer-<version>.zip** from the
+   [latest release](https://github.com/dwilliams-github/epsviewer/releases/latest)
+   (under Assets). Safari unzips it; otherwise double-click it in Downloads.
+2. Drag **EPS Viewer** into your **Applications** folder.
+3. Open it. The first time, macOS asks whether to open an app downloaded from the
+   internet: click Open. (The app is signed and notarized by Apple.)
+
+Requires macOS 14 or later, on Apple silicon or Intel. Then, once:
+
+- To open EPS and PostScript files with a double-click, choose
+  EPS Viewer > Make Default Viewer for EPS & PostScript.
+- To convert or repair files from Finder, turn on the Quick Actions: right-click any
+  file, choose Quick Actions > Customize…, and tick Convert to PDF and Repair.
+
+The [user guide](docs/USER.md), also under Help > EPS Viewer Help, covers the rest.
+
 ## Building
 
 Requirements: Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen)
