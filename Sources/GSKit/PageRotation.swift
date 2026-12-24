@@ -1,53 +1,15 @@
 import CoreGraphics
 import Foundation
 
-/// A viewing rotation, kept with the file as an extended attribute so the file's
-/// contents never change.
+/// Turning pages a quarter turn at a time.
 ///
 /// Old plotting packages often drew landscape figures sideways on a portrait page and left
-/// it to the reader to turn the paper. The viewer lets the user turn the page; the angle is
-/// saved in the attribute and honoured by the viewer, Quick Look, Finder thumbnails and
-/// PDF conversion. Other apps ignore it.
+/// it to the reader to turn the paper. The viewer turns the page on screen only; exporting
+/// builds the turn into the PDF.
 public enum PageRotation {
-    /// Extended attribute holding the clockwise angle as ASCII digits ("90", "180", "270").
-    public static let attributeName = "com.davidwilliams.EPSViewer.rotation"
-
     /// Any multiple of 90 (negative included) as 0, 90, 180 or 270; other values round down to a quarter turn.
     public static func normalized(_ degrees: Int) -> Int {
         (((degrees / 90) % 4) + 4) % 4 * 90
-    }
-
-    /// The clockwise rotation saved with the file, or 0.
-    public static func read(from url: URL) -> Int {
-        url.withUnsafeFileSystemRepresentation { path -> Int in
-            guard let path else { return 0 }
-            var buffer = [UInt8](repeating: 0, count: 8)
-            let length = getxattr(path, attributeName, &buffer, buffer.count, 0, 0)
-            guard length > 0, let text = String(bytes: buffer.prefix(length), encoding: .ascii),
-                  let value = Int(text.trimmingCharacters(in: .whitespaces)) else { return 0 }
-            return normalized(value)
-        }
-    }
-
-    /// Saves `degrees` with the file; 0 removes the attribute. The contents and the
-    /// modification date are not touched.
-    public static func write(_ degrees: Int, to url: URL) throws {
-        let value = normalized(degrees)
-        let result = url.withUnsafeFileSystemRepresentation { path -> Int32 in
-            guard let path else { errno = EINVAL; return -1 }
-            if value == 0 {
-                let removed = removexattr(path, attributeName, 0)
-                return removed == 0 || errno == ENOATTR ? 0 : removed
-            }
-            let bytes = Array(String(value).utf8)
-            return setxattr(path, attributeName, bytes, bytes.count, 0, 0)
-        }
-        if result != 0 {
-            throw CocoaError(.fileWriteNoPermission, userInfo: [
-                NSFilePathErrorKey: url.path,
-                NSUnderlyingErrorKey: POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO),
-            ])
-        }
     }
 
     /// Returns a PDF whose pages are turned clockwise by `degrees`, with the rotation built

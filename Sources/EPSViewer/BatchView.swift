@@ -160,8 +160,7 @@ final class BatchJob {
         do {
             let data = try Data(contentsOf: item.url)
             let output = try await RenderService.pdf(from: data)
-            let pdf = PageRotation.apply(PageRotation.read(from: item.url), toPDF: output.pdf)
-            try pdf.write(to: destination, options: .withoutOverwriting)
+            try output.pdf.write(to: destination, options: .withoutOverwriting)
             if let date = try? item.url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate {
                 try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: destination.path)
             }

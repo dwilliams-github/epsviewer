@@ -3,16 +3,14 @@ import PDFKit
 import QuickLookThumbnailing
 import GSKit
 
-/// Finder thumbnails: render the first page, turned as the user saved it in the viewer,
-/// scaled to fit the requested size.
+/// Finder thumbnails: render the first page, scaled to fit the requested size.
 final class ThumbnailProvider: QLThumbnailProvider {
     override func provideThumbnail(for request: QLFileThumbnailRequest,
                                    _ handler: @escaping (QLThumbnailReply?, Error?) -> Void) {
         let page: PDFPage
         do {
             let result = try PostScriptConverter.pdf(fromFileAt: request.fileURL)
-            let pdf = PageRotation.apply(PageRotation.read(from: request.fileURL), toPDF: result.pdf)
-            guard let first = PDFDocument(data: pdf)?.page(at: 0) else {
+            guard let first = PDFDocument(data: result.pdf)?.page(at: 0) else {
                 handler(nil, PostScriptConverter.ConversionError.noOutput(log: result.log))
                 return
             }

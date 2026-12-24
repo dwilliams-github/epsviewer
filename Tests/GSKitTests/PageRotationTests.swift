@@ -4,41 +4,11 @@ import PDFKit
 import Testing
 @testable import GSKit
 
-@Suite("Rotating pages: saved with the file, built into exported PDFs")
+@Suite("Rotating pages: built into exported PDFs")
 struct PageRotationTests {
     @Test(arguments: [(0, 0), (90, 90), (360, 0), (450, 90), (-90, 270), (-180, 180), (100, 90)])
     func normalizes(_ input: Int, _ expected: Int) {
         #expect(PageRotation.normalized(input) == expected)
-    }
-
-    // MARK: Attribute
-
-    @Test func attributeRoundTripLeavesContentsAndDateAlone() throws {
-        let folder = try TemporaryDirectory()
-        defer { folder.remove() }
-        let contents = try Fixture.data("simple.eps")
-        let file = try folder.file("figure EPS", contents: contents)
-        let date = Date(timeIntervalSince1970: 760_000_000)  // 1994
-        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.path)
-
-        #expect(PageRotation.read(from: file) == 0)
-        try PageRotation.write(-90, to: file)
-        #expect(PageRotation.read(from: file) == 270)
-        try PageRotation.write(90, to: file)
-        #expect(PageRotation.read(from: file) == 90)
-
-        #expect(try Data(contentsOf: file) == contents)
-        let modified = try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date
-        #expect(modified == date)
-
-        try PageRotation.write(0, to: file)
-        #expect(PageRotation.read(from: file) == 0)
-        try PageRotation.write(0, to: file)  // removing twice is fine
-    }
-
-    @Test func writingToAMissingFileThrows() {
-        let missing = URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)")
-        #expect(throws: CocoaError.self) { try PageRotation.write(90, to: missing) }
     }
 
     // MARK: Building the rotation into a PDF

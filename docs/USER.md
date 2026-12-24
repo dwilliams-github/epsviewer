@@ -82,19 +82,7 @@ everything.
 **Symptom:** a landscape figure appears sideways (old plotting software often drew
 landscape plots on a portrait page and expected you to turn the paper).
 
-**Fix:** open it in EPS Viewer and use Rotate Left or Rotate Right (⌘L / ⌘R).
-The rotation is saved with the file as hidden metadata. The file's contents and
-date are not changed. Quick Look, Export as PDF and Convert to PDF use it.
-Exported PDFs are properly landscape, so they import the right way up anywhere.
-
-**Finder icon still sideways after rotating:** Finder keeps its old thumbnail,
-because the file's date hasn't changed (deliberately). It catches up eventually.
-To refresh all thumbnails now, run `qlmanage -r cache` in Terminal and relaunch
-Finder.
-
-**Rotation lost:** like the type code, the rotation travels with Finder copies
-and Finder's Compress, but is lost by command-line `zip`, git, and copying
-through Windows or Linux. Rotate it again.
-
-**"Rotation Not Saved":** EPS Viewer could not write to the file (a locked file,
-a read-only disk). The rotation applies until you close the window.
+**Fix:** open it in EPS Viewer and use Rotate Left or Rotate Right (⌘L / ⌘R),
+then Export as PDF. The exported PDF is properly landscape, so it imports the
+right way up anywhere. The rotation applies to that window only: the original
+file is not changed, and Quick Look and Finder still show it as stored.

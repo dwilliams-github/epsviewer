@@ -17,9 +17,8 @@ struct DocumentView: View {
     @State private var exporting = false
     @State private var window: NSWindow?
     @State private var fitted = false
-    /// Clockwise quarter turns as saved with the file (see `PageRotation`).
+    /// Clockwise turn shown on screen, for this window only; Export as PDF keeps it.
     @State private var rotation = 0
-    @State private var rotationNotSaved: String?
 
     var body: some View {
         content
@@ -36,7 +35,7 @@ struct DocumentView: View {
                     }
                     .keyboardShortcut("l")
                     .disabled(pdfData == nil)
-                    .help("Rotate Left (saved with the file; its contents are not changed)")
+                    .help("Rotate Left (on screen and in exported PDFs; the file is not changed)")
 
                     Button {
                         rotate(by: 90)
@@ -45,7 +44,7 @@ struct DocumentView: View {
                     }
                     .keyboardShortcut("r")
                     .disabled(pdfData == nil)
-                    .help("Rotate Right (saved with the file; its contents are not changed)")
+                    .help("Rotate Right (on screen and in exported PDFs; the file is not changed)")
 
                     Button {
                         showingInfo.toggle()
@@ -70,11 +69,7 @@ struct DocumentView: View {
                           document: pdfData.map { PDFFile(data: PageRotation.apply(rotation, toPDF: $0)) },
                           contentType: .pdf,
                           defaultFilename: exportName) { _ in }
-            .alert("Rotation Not Saved", isPresented: Binding(get: { rotationNotSaved != nil },
-                                                              set: { if !$0 { rotationNotSaved = nil } })) {
-            } message: {
-                Text(rotationNotSaved ?? "")
-            }
+
     }
 
     @ViewBuilder private var content: some View {
@@ -111,7 +106,7 @@ struct DocumentView: View {
             : url.lastPathComponent
     }
 
-    /// Turns every page, saves the angle with the file and refits the window.
+    /// Turns every page on screen and refits the window.
     private func rotate(by degrees: Int) {
         guard case .rendered(let pdf, _, _) = phase else { return }
         rotation = PageRotation.normalized(rotation + degrees)
@@ -121,14 +116,6 @@ struct DocumentView: View {
             }
         }
         fitWindowToPage(again: true)
-
-        guard let fileURL else { return }
-        do {
-            try PageRotation.write(rotation, to: fileURL)
-        } catch {
-            rotationNotSaved = "EPS Viewer couldn't save the rotation with “\(fileURL.lastPathComponent)”, "
-                + "so it applies only until you close this window. (\(error.localizedDescription))"
-        }
     }
 
     /// Sizes the window to the page: once, when both the window and the rendered page are
@@ -146,12 +133,6 @@ struct DocumentView: View {
         do {
             let output = try await RenderService.pdf(from: document.data)
             if let pdf = PDFDocument(data: output.pdf) {
-                rotation = fileURL.map(PageRotation.read(from:)) ?? 0
-                for index in 0..<pdf.pageCount {
-                    if let page = pdf.page(at: index) {
-                        page.rotation = PageRotation.normalized(page.rotation + rotation)
-                    }
-                }
                 phase = .rendered(pdf, pdf: output.pdf, log: output.log)
                 fitWindowToPage()
             } else {
@@ -184,7 +165,7 @@ private struct InfoView: View {
                 row("Bounding box", info.boundingBox.map {
                     "\(Int($0.width)) × \(Int($0.height)) pt at (\(Int($0.minX)), \(Int($0.minY)))"
                 })
-                row("Rotation", rotation == 0 ? nil : "\(rotation)° clockwise (saved with the file)")
+                row("Rotation", rotation == 0 ? nil : "\(rotation)° clockwise (on screen and in exports)")
             }
             if !log.isEmpty {
                 Divider()

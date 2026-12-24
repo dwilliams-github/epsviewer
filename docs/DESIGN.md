@@ -15,9 +15,8 @@ often have no extension and are identified only by their old type code (or not a
    view. The app never builds its own file browser.
 3. **Originals are never changed without being asked.** Convert only creates new
    files. Repair changes only the type code (never the name, contents or dates),
-   and only after showing its plan and getting a confirmation. Rotating in the
-   viewer adds an extended attribute and nothing else: contents and dates stay
-   exactly as they were.
+   and only after showing its plan and getting a confirmation. Viewer controls
+   (such as rotation) change only the presentation, never the file.
 4. **Untrusted PostScript runs with no privileges.** PostScript is a programming
    language, and Ghostscript has had escapes from its `-dSAFER` mode. It runs in a
    process that cannot touch files or the network.
@@ -59,23 +58,16 @@ Plotting packages of the time often drew landscape figures sideways on a portrai
 page and left the reader to turn the paper. Rotation is chosen by the user, never
 guessed (Ghostscript's text-direction heuristic finds nothing in such files).
 
-- The clockwise angle is saved with the file in the extended attribute
-  `com.davidwilliams.EPSViewer.rotation` ("90", "180" or "270"; removed at 0).
-  The file's contents and modification date are not touched.
-- Honoured by the viewer, Quick Look, Finder thumbnails, Export as PDF and Convert
-  to PDF. Other apps ignore it.
-- PDFs are written with the rotation built into the page (a landscape page, no
+- Rotate Left / Right turn the page on screen, for that window only, and refit the
+  window. The file is not changed and the turn is not remembered: a view control
+  is not expected to change the file.
+- Export as PDF keeps the turn, built into the page (a landscape page, no
   `/Rotate` entry), because programs that place a PDF as a figure do not all
   honour `/Rotate`.
-- Durability is the same as the type code: kept by Finder copies, `cp`, `ditto`
-  and Finder's Compress; lost by command-line `zip`, git and other systems.
-- Known limitation: Quick Look caches thumbnails by file size and modification
-  date, with no public way to invalidate one entry, so a Finder icon can keep its
-  old orientation after a rotation. Rejected fix: nudging the modification date
-  (dates are left alone). Fresh thumbnails (new copies, other Macs) are correct.
-- Rotating is done in the viewer only. Quick Look shows the saved rotation but has
-  no rotate control: its own button is not offered for EPS, and a control of ours
-  could not save (Quick Look extensions get read-only access to the file).
+- Quick Look, thumbnails and Convert to PDF show the file as stored.
+- Rejected: saving the angle as an extended attribute for Quick Look and Convert
+  to follow. A view button that silently changes the file is surprising, and
+  Finder thumbnails would lag anyway (Quick Look caches them by size and date).
 
 ### Convert to PDF (Quick Action)
 - Input: the selected files. Folders are not expanded; recursive selection is
