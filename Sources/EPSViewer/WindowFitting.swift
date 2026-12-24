@@ -21,7 +21,9 @@ enum WindowFitting {
     static let pagePadding: CGFloat = 24
     /// Keep this much of the screen free around the window.
     static let screenMargin: CGFloat = 40
-    static let minimumContentSize = CGSize(width: 400, height: 300)
+    /// Wide enough for the title and all five toolbar buttons (narrower windows fold
+    /// buttons into a » menu).
+    static let minimumContentSize = CGSize(width: 560, height: 300)
 
     /// Resizes `window` so a page of `pageSize` points shows at actual size,
     /// or scaled down (keeping its proportions) if that doesn't fit on the screen.
