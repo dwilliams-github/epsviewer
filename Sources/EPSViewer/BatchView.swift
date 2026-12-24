@@ -164,7 +164,8 @@ final class BatchJob {
             if let date = try? item.url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate {
                 try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: destination.path)
             }
-            items[index].status = .done("Created \(destination.lastPathComponent)")
+            items[index].status = .done("Created \(destination.lastPathComponent)"
+                + (output.possiblyTruncated ? " (the original may be truncated)" : ""))
         } catch {
             items[index].status = .failed(error.localizedDescription)
         }

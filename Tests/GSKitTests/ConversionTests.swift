@@ -67,6 +67,33 @@ struct ConversionTests {
         #expect(page.bounds(for: .cropBox).size == CGSize(width: 300, height: 200))
     }
 
+    @Test func truncationIsDetected() throws {
+        #expect(PostScriptConverter.looksTruncated(fileAt: Fixture.url("truncated.eps")))
+        let result = try PostScriptConverter.pdf(from: try Fixture.data("truncated.eps"), checkingTruncation: true)
+        #expect(result.possiblyTruncated)
+    }
+
+    @Test(arguments: ["simple.eps", "hires.eps", "two-pages.ps", "broken.ps", "garbage.eps"])
+    func completeOrUnrunnableFilesAreNotFlagged(_ name: String) {
+        #expect(!PostScriptConverter.looksTruncated(fileAt: Fixture.url(name)))
+    }
+
+    @Test func notCheckedUnlessAsked() throws {
+        let result = try PostScriptConverter.pdf(from: try Fixture.data("truncated.eps"))
+        #expect(!result.possiblyTruncated)
+    }
+
+    /// A file that opens a dictionary and never closes it is flagged too.
+    @Test func unclosedDictionaryIsDetected() throws {
+        let folder = try TemporaryDirectory()
+        defer { folder.remove() }
+        let file = try folder.file("open-dict.eps", contents: .classicMac([
+            "%!PS-Adobe-3.0 EPSF-3.0", "%%BoundingBox: 0 0 100 100", "%%EndComments",
+            "10 dict begin", "/x 5 def", "newpath 10 10 moveto 90 90 lineto stroke",
+        ]))
+        #expect(PostScriptConverter.looksTruncated(fileAt: file))
+    }
+
     @Test func nonPostScriptIsRefusedBeforeGhostscript() throws {
         #expect(throws: PostScriptConverter.ConversionError.self) {
             try PostScriptConverter.pdf(fromFileAt: Fixture.url("not-postscript.txt"))

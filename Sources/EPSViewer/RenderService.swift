@@ -5,6 +5,8 @@ enum RenderService {
     struct Output: Sendable {
         let pdf: Data
         let log: String
+        /// The file seems to stop part way; the PDF shows what was drawn before that.
+        let possiblyTruncated: Bool
     }
 
     struct RenderError: LocalizedError, Sendable {
@@ -35,9 +37,9 @@ enum RenderService {
                 once.resume(throwing: RenderError(message: "Could not reach the rendering service.", log: ""))
                 return
             }
-            proxy.convertToPDF(postScript) { pdf, log, failure in
+            proxy.convertToPDF(postScript) { pdf, log, failure, possiblyTruncated in
                 if let pdf {
-                    once.resume(returning: Output(pdf: pdf, log: log))
+                    once.resume(returning: Output(pdf: pdf, log: log, possiblyTruncated: possiblyTruncated))
                 } else {
                     once.resume(throwing: RenderError(message: failure ?? "Rendering failed.", log: log))
                 }

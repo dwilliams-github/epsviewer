@@ -4,7 +4,7 @@ import GSKit
 /// GhostscriptService: runs Ghostscript in its own sandbox, with no file or network
 /// access, so a malicious PostScript file cannot reach the user's files.
 final class GhostscriptService: NSObject, GhostscriptServiceProtocol {
-    func convertToPDF(_ postScript: Data, withReply reply: @escaping (Data?, String, String?) -> Void) {
+    func convertToPDF(_ postScript: Data, withReply reply: @escaping (Data?, String, String?, Bool) -> Void) {
         // Watchdog: PostScript is a programming language and may never finish.
         // Ghostscript cannot be interrupted, so the whole service exits; the app sees
         // the connection interrupted and reports a timeout. launchd restarts us on demand.
@@ -13,12 +13,12 @@ final class GhostscriptService: NSObject, GhostscriptServiceProtocol {
         defer { watchdog.cancel() }
 
         do {
-            let result = try PostScriptConverter.pdf(from: postScript)
-            reply(result.pdf, result.log, nil)
+            let result = try PostScriptConverter.pdf(from: postScript, checkingTruncation: true)
+            reply(result.pdf, result.log, nil, result.possiblyTruncated)
         } catch let error as GhostscriptError {
-            reply(nil, error.log, error.localizedDescription)
+            reply(nil, error.log, error.localizedDescription, false)
         } catch {
-            reply(nil, "", error.localizedDescription)
+            reply(nil, "", error.localizedDescription, false)
         }
     }
 }

@@ -22,6 +22,8 @@ struct DocumentView: View {
     /// Pages shown back to front (old printer drivers printed that way), for this window
     /// only; Copy and Export keep it.
     @State private var reversed = false
+    /// The file seems to stop part way (see `PostScriptConverter.looksTruncated`).
+    @State private var possiblyTruncated = false
 
     var body: some View {
         content
@@ -64,11 +66,17 @@ struct DocumentView: View {
                     Button {
                         showingInfo.toggle()
                     } label: {
-                        Label("Info", systemImage: "info.circle")
+                        if possiblyTruncated {
+                            Label("Info", systemImage: "exclamationmark.triangle.fill")
+                                .symbolRenderingMode(.multicolor)
+                        } else {
+                            Label("Info", systemImage: "info.circle")
+                        }
                     }
                     .help("Show Info")
                     .popover(isPresented: $showingInfo, arrowEdge: .bottom) {
-                        InfoView(info: document.info, rotation: rotation, reversed: reversed, log: log)
+                        InfoView(info: document.info, rotation: rotation, reversed: reversed,
+                                 possiblyTruncated: possiblyTruncated, log: log)
                     }
 
                     Button {
@@ -170,6 +178,7 @@ struct DocumentView: View {
         do {
             let output = try await RenderService.pdf(from: document.data)
             if let pdf = PDFDocument(data: output.pdf) {
+                possiblyTruncated = output.possiblyTruncated
                 phase = .rendered(pdf, pdf: output.pdf, log: output.log)
                 fitWindowToPage()
             } else {
@@ -188,10 +197,21 @@ private struct InfoView: View {
     let info: PostScriptInfo
     let rotation: Int
     let reversed: Bool
+    let possiblyTruncated: Bool
     let log: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            if possiblyTruncated {
+                Label {
+                    Text("The file might be truncated. It stops part way through, so what is shown "
+                         + "may be incomplete.")
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle.fill").symbolRenderingMode(.multicolor)
+                }
+                Divider()
+            }
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 4) {
                 row("Kind", info.kind.rawValue + (info.hasBinaryHeader ? " (DOS binary)" : ""))
                 row("Header", info.version)

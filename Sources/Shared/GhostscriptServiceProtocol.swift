@@ -9,8 +9,9 @@ import Foundation
     /// Converts PostScript or EPS data to PDF.
     /// - Parameters:
     ///   - postScript: the file's contents.
-    ///   - reply: the PDF (nil on failure), Ghostscript's messages, and an error description on failure.
-    func convertToPDF(_ postScript: Data, withReply reply: @escaping (Data?, String, String?) -> Void)
+    ///   - reply: the PDF (nil on failure), Ghostscript's messages, an error description on
+    ///     failure, and whether the file seems to stop part way (truncated).
+    func convertToPDF(_ postScript: Data, withReply reply: @escaping (Data?, String, String?, Bool) -> Void)
 }
 
 enum GhostscriptServiceInfo {

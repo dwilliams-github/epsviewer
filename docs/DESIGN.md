@@ -57,6 +57,14 @@ the selected paths) into the shared app-group container, then opens
   300 dpi PNG of the first page for apps that only take images. With text
   selected on the page, Copy copies the text. Cut stays disabled: nothing can be
   removed.
+- Damaged files: what was drawn before the damage is shown. A file that seems to
+  stop part way gets a warning (a triangle on the Info button, a note in Info and
+  in Convert's results). PostScript has no end marker (`%%EOF` is optional and
+  often missing), so the test is whether the file, run to its end, leaves
+  operands on the stack or dictionaries open; complete files clean up after
+  themselves. Ghostscript's EPS handling tidies up after a figure, so the check
+  is a second, drawing-free pass with it switched off. On the 53 sample files it
+  flags only `dspec.ps`, which is indeed cut off mid-line.
 - Menu command: Make Default Viewer for EPS & PostScript.
 - Rotate Left / Right (⌘L / ⌘R) and Reverse Page Order, see below.
 - Help > EPS Viewer Help (⌘?) shows the user guide, docs/USER.md, bundled with

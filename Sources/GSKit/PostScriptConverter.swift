@@ -7,6 +7,8 @@ public enum PostScriptConverter {
         public let info: PostScriptInfo
         /// Ghostscript's messages (warnings, font substitutions); often empty.
         public let log: String
+        /// The file seems to stop part way (see `looksTruncated`). Only checked when asked for.
+        public var possiblyTruncated = false
     }
 
     public enum ConversionError: LocalizedError {
@@ -50,14 +52,37 @@ public enum PostScriptConverter {
         }
     }
 
-    /// Converts PostScript data to PDF in memory.
-    public static func pdf(from data: Data) throws -> Result {
+    /// Converts PostScript data to PDF in memory; optionally also checks whether the file
+    /// seems to stop part way (a second, quicker pass).
+    public static func pdf(from data: Data, checkingTruncation: Bool = false) throws -> Result {
         guard PostScriptInfo(data: data) != nil else { throw ConversionError.notPostScript }
         return try withScratchDirectory { dir in
             let input = dir.appendingPathComponent("input.ps")
             try data.write(to: input)
-            return try pdf(fromFileAt: input)
+            var result = try pdf(fromFileAt: input)
+            if checkingTruncation { result.possiblyTruncated = looksTruncated(fileAt: input) }
+            return result
         }
+    }
+
+    /// True if the file, run to its end, leaves operands on the stack or dictionaries open.
+    ///
+    /// PostScript has no end marker (the DSC `%%EOF` comment is optional and often missing),
+    /// but a complete file cleans up after itself; EPS files are required to. A file cut off
+    /// at an arbitrary point usually stops mid-command, leaving numbers on the stack, or
+    /// inside a `begin` without its `end`. Ghostscript's EPS handling tidies up after the
+    /// figure, which would hide this, so the check runs with it switched off and draws
+    /// nothing. False if the file cannot be run at all (that is reported as an error anyway).
+    public static func looksTruncated(fileAt source: URL) -> Bool {
+        let marker = "EPSViewer:unbalanced"
+        let arguments = [
+            "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-dNOEPS", "-sDEVICE=nullpage",
+            "-c", "/EPSViewerDicts countdictstack def",
+            "-f", source.path,
+            "-c", "count 0 ne countdictstack EPSViewerDicts ne or { (\(marker)) = flush } if",
+        ]
+        guard let log = try? Ghostscript.run(arguments) else { return false }
+        return log.contains(marker)
     }
 
     /// Ghostscript treats "%d" in an output file name as a page-number pattern.

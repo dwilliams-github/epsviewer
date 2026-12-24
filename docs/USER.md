@@ -153,6 +153,16 @@ recognises; for those, Repair says so, and adding `.ps` to the name is the fix.
 by copying through Windows or Linux systems. Adding an extension survives
 everything.
 
+### "The file might be truncated"
+
+**Symptom:** the Info button shows a warning triangle, and Info says the file
+might be truncated. Convert to PDF notes "the original may be truncated".
+
+**Cause:** the file stops part way through a drawing, usually because it was
+damaged or only partly copied, long ago or during recovery. EPS Viewer shows
+everything drawn up to that point. If an older copy of the file exists
+somewhere, it may be complete.
+
 ### Fonts look wrong
 
 EPS Viewer includes the 35 standard PostScript fonts (Times, Helvetica, Courier,
