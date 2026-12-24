@@ -110,7 +110,7 @@ final class BatchJob {
     /// Gets folder access, then plans.
     func start() async {
         let folders = Array(Set(request.paths.map { URL(fileURLWithPath: $0).deletingLastPathComponent() }))
-        guard !folders.isEmpty, let granted = FolderAccess.acquire(folders) else {
+        guard !folders.isEmpty, let granted = await FolderAccess.acquire(folders) else {
             phase = .declined
             return
         }

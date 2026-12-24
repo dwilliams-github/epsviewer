@@ -11,7 +11,7 @@ enum FolderAccess {
 
     /// Ensures access to every folder in `folders`, asking the user if needed.
     /// - Returns: the granted URLs now being accessed (pass to `release`), or nil if the user declined.
-    static func acquire(_ folders: [URL]) -> [URL]? {
+    static func acquire(_ folders: [URL]) async -> [URL]? {
         var active: [URL] = []
         var bookmarks = storedBookmarks()
 
@@ -29,7 +29,7 @@ enum FolderAccess {
         let missing = folders.filter { folder in !active.contains { covers($0, folder) } }
         if !missing.isEmpty {
             let needed = commonAncestor(of: missing)
-            guard let granted = ask(for: needed) else {
+            guard let granted = await ask(for: needed) else {
                 release(active)
                 return nil
             }
@@ -70,7 +70,7 @@ enum FolderAccess {
     }
 
     /// Shows an Open dialog pointing at `folder`; repeats if the user picks a folder that doesn't contain it.
-    private static func ask(for folder: URL) -> URL? {
+    private static func ask(for folder: URL) async -> URL? {
         while true {
             let panel = NSOpenPanel()
             panel.canChooseDirectories = true
@@ -82,12 +82,26 @@ enum FolderAccess {
             panel.message = "EPS Viewer needs permission to work with the files in “\(folder.lastPathComponent)”. "
                 + "Choose that folder (or one that contains it) and click Allow Access. You will only be asked once."
             NSApp.activate()
-            guard panel.runModal() == .OK, let chosen = panel.url else { return nil }
+            guard await runModal(panel.runModal) == .OK, let chosen = panel.url else { return nil }
             if covers(chosen, folder) { return chosen }
             let alert = NSAlert()
             alert.messageText = "“\(chosen.lastPathComponent)” doesn't contain the selected files."
             alert.informativeText = "Please choose “\(folder.lastPathComponent)” or a folder that contains it."
-            alert.runModal()
+            _ = await runModal(alert.runModal)
+        }
+    }
+
+    /// Runs a modal dialog on the next turn of the main run loop.
+    ///
+    /// AppKit refuses `runModal` while a Core Animation transaction is being committed,
+    /// which is exactly where SwiftUI's `.task` starts: the dialog would silently return
+    /// "cancel" without appearing.
+    private static func runModal(_ run: @escaping @MainActor () -> NSApplication.ModalResponse) async
+        -> NSApplication.ModalResponse {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { continuation.resume(returning: run()) }
+            }
         }
     }
 }
