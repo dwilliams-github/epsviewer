@@ -49,7 +49,7 @@ rm -rf "$out"
 mkdir -p "$out"
 make -s project
 xcodebuild -project EPSViewer.xcodeproj -scheme EPSViewer -configuration Release \
-    -archivePath "$archive" -allowProvisioningUpdates \
+    -archivePath "$archive" -derivedDataPath "$out/DerivedData" -allowProvisioningUpdates \
     ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
     archive -quiet
 
@@ -86,6 +86,15 @@ xcrun stapler staple "$app"
 spctl --assess --type execute -vv "$app"
 ditto -c -k --keepParent "$app" "$zip"
 shasum -a 256 "$zip" | tee "$zip.sha256"
+
+step "Unregister the release copies"
+# macOS registers every copy of the app it sees, and Finder would then prefer these
+# copies' extensions over the development build's (losing the user's Quick Action choices).
+lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+find "$out" -name "EPS Viewer.app" -type d -prune | while IFS= read -r copy; do
+    for extension in "$copy"/Contents/PlugIns/*.appex; do pluginkit -r "$extension" 2>/dev/null || true; done
+    "$lsregister" -u "$copy" 2>/dev/null || true
+done
 
 step "Done"
 echo "$zip"
