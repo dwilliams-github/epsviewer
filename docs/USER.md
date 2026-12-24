@@ -8,9 +8,9 @@ open.
 
 ### Opening files
 
-Double-click an `.eps` or `.ps` file, or choose File > Open. Old Mac files with
-no extension (such as "figure EPS") open too, because EPS Viewer looks at what is
-inside a file, not just its name.
+Double-click an `.eps` or `.ps` file, or choose File > Open. Old Mac files whose
+names have no extension open too, because EPS Viewer looks at what is inside a
+file, not just its name.
 
 The window sizes itself to the figure: at actual size if it fits on the screen,
 scaled down if not.
@@ -63,8 +63,8 @@ that draws PostScript.
 Select files in Finder, right-click, and choose Quick Actions. EPS Viewer opens a
 window listing what it will do; nothing happens until you confirm.
 
-- **Convert to PDF** makes a PDF next to each original: `figure.eps` becomes
-  `figure.pdf`, `figure EPS` becomes `figure EPS.pdf`. The PDF gets the
+- **Convert to PDF** makes a PDF next to each original: `plot.eps` becomes
+  `plot.pdf`, and a file named just `plot` becomes `plot.pdf` too. The PDF gets the
   original's date. Existing files are never overwritten: if a PDF of that name is
   already there, the file is skipped.
 - **Repair** fixes old Mac files that macOS mistakes for plain text (see "Old
@@ -129,7 +129,7 @@ Relaunch.
 
 ### Old files with no extension show as text
 
-**Symptom:** a file such as "moraf EPS" contains EPS (it starts with
+**Symptom:** an old file with no extension contains EPS (it starts with
 `%!PS-Adobe… EPSF`) but Finder lists it as a plain text document, with no
 preview, and it opens in a text editor or Word.
 
