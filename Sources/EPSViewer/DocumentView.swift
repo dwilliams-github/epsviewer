@@ -26,6 +26,7 @@ struct DocumentView: View {
                    minHeight: WindowFitting.minimumContentSize.height)
             .background(WindowAccessor { window = $0; fitWindowToPage() })
             .task { await render() }
+            .focusedSceneValue(\.exportPDF, pdfData == nil ? nil : { exporting = true })
             .toolbar {
                 ToolbarItemGroup {
                     Button {
@@ -61,12 +62,12 @@ struct DocumentView: View {
                     } label: {
                         Label("Export as PDF", systemImage: "square.and.arrow.up")
                     }
-                    .keyboardShortcut("e")
                     .disabled(pdfData == nil)
+                    .help("Export as PDF (⌘E), turned as shown")
                 }
             }
             .fileExporter(isPresented: $exporting,
-                          document: pdfData.map { PDFFile(data: PageRotation.apply(rotation, toPDF: $0)) },
+                          document: figure.map(PDFFile.init(data:)),
                           contentType: .pdf,
                           defaultFilename: exportName) { _ in }
 
@@ -77,12 +78,17 @@ struct DocumentView: View {
         case .rendering:
             ProgressView("Rendering…")
         case .rendered(let pdf, _, _):
-            PDFKitView(document: pdf, rotation: rotation)
+            PDFKitView(document: pdf, rotation: rotation, figure: { figure })
         case .failed(let message, _):
             ContentUnavailableView("Could Not Render",
                                    systemImage: "exclamationmark.triangle",
                                    description: Text(message))
         }
+    }
+
+    /// The figure as shown: Ghostscript's PDF with the on-screen turn built in.
+    private var figure: Data? {
+        pdfData.map { PageRotation.apply(rotation, toPDF: $0) }
     }
 
     private var pdfData: Data? {

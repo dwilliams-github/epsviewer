@@ -49,7 +49,14 @@ the selected paths) into the shared app-group container, then opens
   Mac files open through File > Open.
 - Shows all pages. Info popover: kind, header line, title, creator, date,
   bounding box, Ghostscript's messages.
-- Export as PDF (⌘E).
+- Export as PDF (File menu and toolbar, ⌘E), turned as shown. It replaces the
+  File menu's Save, Duplicate and Revert: a viewer has nothing to save, and those
+  commands would suggest the rotation is kept in the file. Rename and Move To stay
+  in the window's title menu (plain file management).
+- Copy (⌘C) puts the figure, turned as shown, on the clipboard as PDF, plus a
+  300 dpi PNG of the first page for apps that only take images. With text
+  selected on the page, Copy copies the text. Cut stays disabled: nothing can be
+  removed.
 - Menu command: Make Default Viewer for EPS & PostScript.
 - Rotate Left / Right (⌘L / ⌘R), see below.
 
