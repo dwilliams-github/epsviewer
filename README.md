@@ -18,9 +18,16 @@ nothing else needs installing.
 
 ### Classic Mac files
 
-Files are recognised by their contents, not just their names. File > Open accepts
-classic Mac files that have no extension ("moraf EPS", "temp"), and Quick Look
-previews any file whose old Mac type code is `EPSF`.
+File > Open checks a file's contents, not just its name, so it accepts classic Mac
+files that have no extension. Double-clicking and Quick Look go by what macOS knows
+about a file: its extension, or its old Mac type code (`EPSF`). The Repair Quick
+Action sets that type code on old EPS files that macOS takes for text.
+
+## Why
+
+I have kept various files for decades as I upgrade my computers. Recently, I noticed that
+I couldn't read some of them anymore, which was a little sad. This project is one of
+several I had Claude write for me to fix this.
 
 ## Building
 
