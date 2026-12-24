@@ -48,6 +48,25 @@ struct ConversionTests {
         #expect(error.log.contains("undefined"))
     }
 
+    /// A valid EPS header followed by random bytes: passes detection, then fails cleanly.
+    @Test func garbageAfterAValidHeaderIsAnError() throws {
+        let file = Fixture.url("garbage.eps")
+        #expect(PostScriptInfo(data: try Data(contentsOf: file))?.kind == .eps)  // detection is fooled
+        let error = try #require(throws: GhostscriptError.self) {
+            try PostScriptConverter.pdf(fromFileAt: file)
+        }
+        #expect(error.log.contains("syntaxerror"))
+        // Ghostscript is still usable afterwards.
+        #expect(try PostScriptConverter.pdf(fromFileAt: Fixture.url("simple.eps")).pdf.isEmpty == false)
+    }
+
+    /// A file cut off mid-command (a damaged recovery) shows what was drawn before the end.
+    @Test func truncatedFileShowsWhatWasDrawn() throws {
+        let result = try PostScriptConverter.pdf(fromFileAt: Fixture.url("truncated.eps"))
+        let page = try #require(PDFDocument(data: result.pdf)?.page(at: 0))
+        #expect(page.bounds(for: .cropBox).size == CGSize(width: 300, height: 200))
+    }
+
     @Test func nonPostScriptIsRefusedBeforeGhostscript() throws {
         #expect(throws: PostScriptConverter.ConversionError.self) {
             try PostScriptConverter.pdf(fromFileAt: Fixture.url("not-postscript.txt"))
