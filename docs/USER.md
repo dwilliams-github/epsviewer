@@ -8,9 +8,13 @@ open.
 
 ### Opening files
 
-Double-click an `.eps` or `.ps` file, or choose File > Open. Old Mac files whose
-names have no extension open too, because EPS Viewer looks at what is inside a
-file, not just its name.
+Double-click an `.eps` or `.ps` file, or choose File > Open.
+
+Double-clicking works for files macOS recognises as EPS or PostScript, by their
+extension or their old Mac type code. An old file that macOS takes for text
+opens in a text editor instead. Use File > Open for those: it accepts any file,
+and EPS Viewer checks whether the contents are PostScript. To make such files
+open with a double-click, use Repair (see "Working with many files in Finder").
 
 The window sizes itself to the figure: at actual size if it fits on the screen,
 scaled down if not.
