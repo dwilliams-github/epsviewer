@@ -44,7 +44,7 @@ struct DocumentView: View {
                         Label("Rotate Left", systemImage: "rotate.left")
                     }
                     .disabled(pdfData == nil)
-                    .help("Rotate Left (⌘L): on screen and in copies and exported PDFs; the file is not changed")
+                    .help("Rotate Left")
 
                     Button {
                         rotate(by: 90)
@@ -52,20 +52,21 @@ struct DocumentView: View {
                         Label("Rotate Right", systemImage: "rotate.right")
                     }
                     .disabled(pdfData == nil)
-                    .help("Rotate Right (⌘R): on screen and in copies and exported PDFs; the file is not changed")
+                    .help("Rotate Right")
 
                     Toggle(isOn: Binding(get: { reversed }, set: { setReversed($0) })) {
                         Label("Reverse Page Order", systemImage: "arrow.up.arrow.down")
                     }
                     .toggleStyle(.button)
                     .disabled(pageCount < 2)
-                    .help("Reverse Page Order (on screen and in copies and exported PDFs; the file is not changed)")
+                    .help("Reverse Page Order")
 
                     Button {
                         showingInfo.toggle()
                     } label: {
                         Label("Info", systemImage: "info.circle")
                     }
+                    .help("Show Info")
                     .popover(isPresented: $showingInfo, arrowEdge: .bottom) {
                         InfoView(info: document.info, rotation: rotation, reversed: reversed, log: log)
                     }
@@ -76,7 +77,7 @@ struct DocumentView: View {
                         Label("Export as PDF", systemImage: "square.and.arrow.up")
                     }
                     .disabled(pdfData == nil)
-                    .help("Export as PDF (⌘E), turned as shown")
+                    .help("Export as PDF")
                 }
             }
             .fileExporter(isPresented: $exporting,
