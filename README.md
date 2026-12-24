@@ -10,8 +10,8 @@ stopped supporting in Sonoma. It includes:
 - **Finder Quick Actions**: *Convert to PDF* (writes a PDF next to each original) and
   *Repair* (sets the classic Mac `EPSF` type code on old files that macOS reads as text).
 
-Setup and troubleshooting, including turning on the Quick Actions, are in
-[docs/USER.md](docs/USER.md).
+The user guide, including setup and troubleshooting, is
+[docs/USER.md](docs/USER.md). The app shows the same file under Help > EPS Viewer Help.
 
 Rendering is done by [Ghostscript](https://ghostscript.com), built into the app, so
 nothing else needs installing.

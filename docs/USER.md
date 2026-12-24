@@ -1,7 +1,79 @@
-# Using EPS Viewer: setup and troubleshooting
+# EPS Viewer Help
 
-Notes collected while testing on real files. They are the raw material for a
-user guide, so each entry states the symptom first, then the fix.
+EPS Viewer shows PostScript and Encapsulated PostScript (EPS) files, which macOS
+no longer opens itself, and turns them into PDF. It never changes the files you
+open.
+
+## Using the viewer
+
+### Opening files
+
+Double-click an `.eps` or `.ps` file, or choose File > Open. Old Mac files with
+no extension (such as "figure EPS") open too, because EPS Viewer looks at what is
+inside a file, not just its name.
+
+The window sizes itself to the figure: at actual size if it fits on the screen,
+scaled down if not.
+
+### Pages
+
+A PostScript document can have many pages. They are shown one below the other:
+scroll down to see them. The window is sized to the first page, so it is easy to
+miss that there are more.
+
+### Rotate and page order
+
+Old plotting software often drew landscape figures sideways on a portrait page,
+and old printer drivers often printed documents back to front, last page first.
+To fix how they look:
+
+- **Rotate Left** (⌘L) and **Rotate Right** (⌘R) turn the pages.
+- **Reverse Page Order** shows the pages back to front. It is checked in the View
+  menu while it is on.
+
+These change only what you see in that window, and what you copy or export from
+it. The file itself is never changed, and the next time you open it, it looks as
+it did before. Quick Look and Finder always show the file as it is stored.
+
+### Copy
+
+Edit > Copy (⌘C) puts the figure on the clipboard as you see it, turned and
+reordered. Paste it into Keynote, Pages, Word and most other apps; it stays
+sharp at any size. In Preview, choose File > New from Clipboard to open it.
+
+If you have selected text on the page, Copy copies just that text.
+
+### Export as PDF
+
+File > Export as PDF… (⌘E) saves a PDF as you see it, turned and reordered.
+Turned pages are saved as proper landscape pages, so the PDF comes in the right
+way up wherever you place it, including LaTeX.
+
+There is no Save command: EPS Viewer is a viewer, and your original file stays
+as it is. To rename or move the file, click its name in the window's title bar.
+
+### Info
+
+View > Show Info (⌘I) shows what the file says about itself (title, creator,
+creation date, bounding box) and any messages from Ghostscript, the program
+that draws PostScript.
+
+## Working with many files in Finder
+
+Select files in Finder, right-click, and choose Quick Actions. EPS Viewer opens a
+window listing what it will do; nothing happens until you confirm.
+
+- **Convert to PDF** makes a PDF next to each original: `figure.eps` becomes
+  `figure.pdf`, `figure EPS` becomes `figure EPS.pdf`. The PDF gets the
+  original's date. Existing files are never overwritten: if a PDF of that name is
+  already there, the file is skipped.
+- **Repair** fixes old Mac files that macOS mistakes for plain text (see "Old
+  files with no extension show as text" below). It changes only a hidden type
+  code, never the name or contents. Undo in the window puts it back.
+
+Quick Actions work on the files you select. To include files from subfolders,
+select them in Finder first, for example with a search or by expanding folders
+in list view.
 
 ## First-time setup
 
@@ -33,9 +105,9 @@ Open dialog already pointing at that folder. Click Allow Access. The app
 remembers the permission, so it asks only once per folder. Choosing a parent
 folder (for example your Documents folder) covers everything inside it.
 
-If you click Cancel, the batch window shows "No Access" and nothing is changed.
+If you click Cancel, the window shows "No Access" and nothing is changed.
 
-## Previews in Finder
+## Troubleshooting
 
 ### No preview in column view
 
@@ -66,8 +138,8 @@ not by an extension. Files saved through some apps (Word, for example) got the
 type `TEXT` instead of `EPSF`, so macOS treats them as text.
 
 **Fix:** select the files in Finder and run Quick Actions > Repair. It sets
-the type code to `EPSF` and does not rename anything. Undo in the batch window
-puts the old code back. Alternatively, add `.eps` to the name in Finder.
+the type code to `EPSF` and does not rename anything. Undo in the window puts
+the old code back. Alternatively, add `.eps` to the name in Finder.
 
 PostScript documents (as opposed to EPS figures) have no type code that macOS
 recognises; for those, Repair says so, and adding `.ps` to the name is the fix.
@@ -77,29 +149,8 @@ recognises; for those, Repair says so, and adding `.ps` to the name is the fix.
 by copying through Windows or Linux systems. Adding an extension survives
 everything.
 
-## Rotating figures
+### Fonts look wrong
 
-**Symptom:** a landscape figure appears sideways (old plotting software often drew
-landscape plots on a portrait page and expected you to turn the paper).
-
-**Fix:** open it in EPS Viewer and use Rotate Left or Rotate Right (⌘L / ⌘R),
-then Export as PDF. The exported PDF is properly landscape, so it imports the
-right way up anywhere. The rotation applies to that window only: the original
-file is not changed, and Quick Look and Finder still show it as stored.
-
-## Documents printed back to front
-
-**Symptom:** a multi-page PostScript document starts with its last page (old
-LaserWriter drivers printed in reverse order so the pages came out of the printer
-stacked correctly).
-
-**Fix:** in EPS Viewer, turn on Reverse Page Order (the ↑↓ button in the
-toolbar), then Export as PDF or Copy. The exported PDF has the pages in reading
-order. Like rotation, this applies to that window only and doesn't change the
-file.
-
-## Multi-page documents
-
-EPS Viewer shows all pages of a PostScript document, one below the other: scroll
-down to see them. The window is sized to the first page, so it is easy to miss
-that there are more.
+EPS Viewer includes the 35 standard PostScript fonts (Times, Helvetica, Courier,
+Symbol and the rest). A file that used other fonts without including them is
+drawn with a substitute, so its text may look different from the original.

@@ -59,6 +59,11 @@ the selected paths) into the shared app-group container, then opens
   removed.
 - Menu command: Make Default Viewer for EPS & PostScript.
 - Rotate Left / Right (⌘L / ⌘R) and Reverse Page Order, see below.
+- Help > EPS Viewer Help (⌘?) shows the user guide, docs/USER.md, bundled with
+  the app and rendered in a window, so GitHub and the app share one text. (An
+  Apple Help Book was rejected: poorly documented, needs an indexing step, and
+  Help Viewer caches stale pages.) Tooltips are just the button names; details
+  belong in the guide.
 - Every toolbar button has a menu item. The View menu holds Rotate Left / Right,
   Reverse Page Order (checked while on) and Show Info (⌘I); the File menu holds
   Export as PDF. Keyboard shortcuts belong to the menu items.

@@ -36,7 +36,11 @@ targets:
     platform: macOS
     scheme:
       testTargets: [GSKitTests]
-    sources: [Sources/EPSViewer, Sources/Shared]
+    sources:
+      - Sources/EPSViewer
+      - Sources/Shared
+      - path: docs/USER.md        # shown by Help > EPS Viewer Help
+        buildPhase: resources
     dependencies:
       - target: GSKit
       - target: EPSPreview

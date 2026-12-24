@@ -9,6 +9,9 @@ struct EPSViewerApp: App {
             DocumentView(document: file.document, fileURL: file.fileURL)
         }
         .commands {
+            CommandGroup(replacing: .help) {
+                HelpCommand()
+            }
             // A viewer saves nothing: Export is the only way out, and it keeps the rotation.
             // (Rename and Move To remain in the window's title menu: plain file management.)
             CommandGroup(replacing: .saveItem) {
@@ -24,7 +27,27 @@ struct EPSViewerApp: App {
                 }
             }
         }
+
+        Window("EPS Viewer Help", id: HelpWindow.id) {
+            HelpView()
+        }
+        .windowResizability(.contentMinSize)
+        .defaultPosition(.center)
     }
+}
+
+/// Help > EPS Viewer Help.
+private struct HelpCommand: View {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button("EPS Viewer Help") { openWindow(id: HelpWindow.id) }
+            .keyboardShortcut("?")
+    }
+}
+
+enum HelpWindow {
+    static let id = "help"
 }
 
 /// File > Export as PDF…, for the document in front.

@@ -45,6 +45,7 @@ for x in EPSPreview EPSThumbnail ConvertAction RepairAction; do
     check "$x.appex embedded" test -d "$plugins/$x.appex"
 done
 check "GhostscriptService.xpc embedded" test -d "$service"
+check "user guide bundled for the Help menu" test -s "$contents/Resources/USER.md"
 
 echo "== Info.plist"
 info="$contents/Info.plist"
