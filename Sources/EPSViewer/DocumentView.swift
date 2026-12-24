@@ -125,8 +125,6 @@ struct DocumentView: View {
         guard let fileURL else { return }
         do {
             try PageRotation.write(rotation, to: fileURL)
-            // Ask Finder to refresh its icon and preview of the file.
-            NSWorkspace.shared.noteFileSystemChanged(fileURL.path)
         } catch {
             rotationNotSaved = "EPS Viewer couldn't save the rotation with “\(fileURL.lastPathComponent)”, "
                 + "so it applies only until you close this window. (\(error.localizedDescription))"
