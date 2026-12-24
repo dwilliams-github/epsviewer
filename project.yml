@@ -35,7 +35,7 @@ targets:
     type: application
     platform: macOS
     scheme:
-      testTargets: [GSKitTests]
+      testTargets: [GSKitTests, EPSViewerTests]
     sources:
       - Sources/EPSViewer
       - Sources/Shared
@@ -249,3 +249,21 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.GSKitTests
         GENERATE_INFOPLIST_FILE: YES
+
+  # Tests of the app's own code; they run inside the app (hosted), so @testable import works.
+  EPSViewerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/EPSViewerTests
+      - path: Tests/GSKitTests/Fixtures
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: EPSViewer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer.EPSViewerTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/EPS Viewer.app/Contents/MacOS/EPS Viewer"
+        BUNDLE_LOADER: "$(TEST_HOST)"

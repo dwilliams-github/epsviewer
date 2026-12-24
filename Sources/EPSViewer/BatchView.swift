@@ -101,8 +101,20 @@ final class BatchJob {
     private var cancelRequested = false
     private var access: [URL] = []
 
-    init(request: BatchRequest) {
+    /// Gets sandbox access to folders (nil if declined). Tests pass a stand-in for the dialog.
+    typealias FolderAccessProvider = @MainActor ([URL]) async -> [URL]?
+    /// Converts PostScript to PDF. Tests pass a stand-in for the XPC service.
+    typealias Renderer = (Data) async throws -> RenderService.Output
+
+    private let acquireAccess: FolderAccessProvider
+    private let render: Renderer
+
+    init(request: BatchRequest,
+         folderAccess: @escaping FolderAccessProvider = { await FolderAccess.acquire($0) },
+         render: @escaping Renderer = { try await RenderService.pdf(from: $0) }) {
         self.request = request
+        self.acquireAccess = folderAccess
+        self.render = render
     }
 
     var actionable: Int { items.filter(\.willAct).count }
@@ -110,7 +122,7 @@ final class BatchJob {
     /// Gets folder access, then plans.
     func start() async {
         let folders = Array(Set(request.paths.map { URL(fileURLWithPath: $0).deletingLastPathComponent() }))
-        guard !folders.isEmpty, let granted = await FolderAccess.acquire(folders) else {
+        guard !folders.isEmpty, let granted = await acquireAccess(folders) else {
             phase = .declined
             return
         }
@@ -159,7 +171,7 @@ final class BatchJob {
         guard let destination = item.destination else { return }
         do {
             let data = try Data(contentsOf: item.url)
-            let output = try await RenderService.pdf(from: data)
+            let output = try await render(data)
             try output.pdf.write(to: destination, options: .withoutOverwriting)
             if let date = try? item.url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate {
                 try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: destination.path)

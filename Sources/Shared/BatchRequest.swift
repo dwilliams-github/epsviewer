@@ -2,9 +2,9 @@ import Foundation
 
 /// A batch job handed from a Finder Quick Action to the app.
 ///
-/// The Quick Action extensions are sandboxed and only receive the selected items;
+/// The Quick Action extensions only receive the selected items and cannot show a window;
 /// they write a request into the shared app-group container and open
-/// `epsviewer://batch/<id>`, and the (unsandboxed) app does the work.
+/// `epsviewer://batch/<id>`, and the app (asking for folder access) does the work.
 struct BatchRequest: Codable, Identifiable {
     enum Action: String, Codable {
         case convert

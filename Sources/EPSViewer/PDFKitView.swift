@@ -82,8 +82,7 @@ final class FigureView: PDFView {
 enum Clipboard {
     /// Puts a figure on the general pasteboard as PDF (vector, for Keynote, Pages, Word
     /// and the like), plus a PNG of the first page for apps that only take images.
-    static func put(figure pdf: Data) {
-        let pasteboard = NSPasteboard.general
+    static func put(figure pdf: Data, on pasteboard: NSPasteboard = .general) {
         pasteboard.clearContents()
         pasteboard.declareTypes([.pdf, .png], owner: nil)
         pasteboard.setData(pdf, forType: .pdf)

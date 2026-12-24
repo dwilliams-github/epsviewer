@@ -91,7 +91,7 @@ struct DocumentView: View {
             .fileExporter(isPresented: $exporting,
                           document: figure.map(PDFFile.init(data:)),
                           contentType: .pdf,
-                          defaultFilename: exportName) { _ in }
+                          defaultFilename: Self.exportName(for: fileURL, title: document.info.title)) { _ in }
 
     }
 
@@ -142,13 +142,11 @@ struct DocumentView: View {
         }
     }
 
-    /// "figure.eps" -> "figure.pdf"; "moraf EPS" -> "moraf EPS.pdf"
-    private var exportName: String {
-        guard let url = fileURL else { return document.info.title ?? "Untitled" }
-        let ext = url.pathExtension.lowercased()
-        return ["eps", "ps", "epsf", "epsi"].contains(ext)
-            ? url.deletingPathExtension().lastPathComponent
-            : url.lastPathComponent
+    /// The name the Export sheet suggests (the sheet adds ".pdf"): the same rule as Convert,
+    /// "figure.eps" -> "figure", "plot EPS" -> "plot EPS".
+    static func exportName(for fileURL: URL?, title: String?) -> String {
+        guard let fileURL else { return title ?? "Untitled" }
+        return PDFNaming.shortPDFURL(for: fileURL).deletingPathExtension().lastPathComponent
     }
 
     /// Turns every page on screen and refits the window.

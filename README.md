@@ -58,15 +58,21 @@ using the development build's Quick Actions.
 ### Testing
 
 ```sh
-make test            # unit tests (Swift Testing) for GSKit: header parsing, conversion,
-                     # PDF naming, repair rules — about a quarter of a second
+make test            # unit tests (Swift Testing), about a second:
+                     #   GSKitTests: header parsing, conversion, damaged files, truncation,
+                     #     PDF naming, repair rules, rotation and page order
+                     #   EPSViewerTests (run inside the app): batch planning, repair and
+                     #     undo, convert, the Quick Action hand-off, folder access, export
+                     #     name, window size, Copy, the help reader, the XPC service
 make check           # inspects the built app: components, Info.plist keys, entitlements,
                      # sandboxing, linking, signatures
 ```
 
-The tests use small handwritten PostScript files in `Tests/GSKitTests/Fixtures`; odd
-cases (classic Mac line endings, Mac Roman text, DOS binary headers) are built in the
-tests themselves. Logic worth testing lives in GSKit, not in the app target.
+The tests use small handwritten PostScript files in `Tests/GSKitTests/Fixtures`
+(including a garbage and a truncated EPS); odd cases (classic Mac line endings, Mac
+Roman text, DOS binary headers) are built in the tests themselves. The batch tests
+replace the folder-access dialog and the XPC service with stand-ins; the Quick Actions
+in Finder, the dialog and the menus are checked by hand.
 
 `scripts/build-ghostscript.sh` downloads Ghostscript, checks its SHA-256, and builds a
 universal (arm64 + x86_64) static library into `Vendor/ghostscript/`. Ghostscript's
@@ -83,7 +89,8 @@ PostScript resources and the standard 35 fonts (URW clones) are compiled into it
 | `Sources/GhostscriptService` | Sandboxed XPC service that runs Ghostscript for the app |
 | `Sources/BatchAction` | Finder Quick Actions (Convert to PDF, Repair EPS Files) |
 | `Sources/Shared` | Code compiled into several targets (XPC protocol, batch request hand-off) |
-| `Tests/GSKitTests` | Unit tests and fixtures |
+| `Tests/GSKitTests` | Unit tests of GSKit, and the fixtures |
+| `Tests/EPSViewerTests` | Unit tests of the app's own code (hosted in the app) |
 | `Sources/EPSViewer` | The SwiftUI viewer app |
 | `Sources/EPSPreview` | Quick Look preview extension |
 | `Sources/EPSThumbnail` | Quick Look thumbnail extension |
