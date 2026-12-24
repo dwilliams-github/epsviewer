@@ -30,6 +30,12 @@ struct DocumentView: View {
             .background(WindowAccessor { window = $0; fitWindowToPage() })
             .task { await render() }
             .focusedSceneValue(\.exportPDF, pdfData == nil ? nil : { exporting = true })
+            .focusedSceneValue(\.viewActions, ViewActions(
+                rendered: pdfData != nil,
+                rotate: rotate(by:),
+                reversed: Binding(get: { reversed }, set: { setReversed($0) }),
+                canReverse: pageCount > 1,
+                showInfo: { showingInfo.toggle() }))
             .toolbar {
                 ToolbarItemGroup {
                     Button {
@@ -37,18 +43,16 @@ struct DocumentView: View {
                     } label: {
                         Label("Rotate Left", systemImage: "rotate.left")
                     }
-                    .keyboardShortcut("l")
                     .disabled(pdfData == nil)
-                    .help("Rotate Left (on screen and in exported PDFs; the file is not changed)")
+                    .help("Rotate Left (⌘L): on screen and in copies and exported PDFs; the file is not changed")
 
                     Button {
                         rotate(by: 90)
                     } label: {
                         Label("Rotate Right", systemImage: "rotate.right")
                     }
-                    .keyboardShortcut("r")
                     .disabled(pdfData == nil)
-                    .help("Rotate Right (on screen and in exported PDFs; the file is not changed)")
+                    .help("Rotate Right (⌘R): on screen and in copies and exported PDFs; the file is not changed")
 
                     Toggle(isOn: Binding(get: { reversed }, set: { setReversed($0) })) {
                         Label("Reverse Page Order", systemImage: "arrow.up.arrow.down")
@@ -62,7 +66,6 @@ struct DocumentView: View {
                     } label: {
                         Label("Info", systemImage: "info.circle")
                     }
-                    .keyboardShortcut("i")
                     .popover(isPresented: $showingInfo, arrowEdge: .bottom) {
                         InfoView(info: document.info, rotation: rotation, reversed: reversed, log: log)
                     }

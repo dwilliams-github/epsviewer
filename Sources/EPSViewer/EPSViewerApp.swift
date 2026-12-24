@@ -14,6 +14,10 @@ struct EPSViewerApp: App {
             CommandGroup(replacing: .saveItem) {
                 ExportCommand()
             }
+            CommandGroup(before: .toolbar) {
+                ViewCommands()
+                Divider()
+            }
             CommandGroup(after: .appSettings) {
                 Button("Make Default Viewer for EPS & PostScript") {
                     Task { await DefaultViewer.makeDefault() }
@@ -34,12 +38,51 @@ private struct ExportCommand: View {
     }
 }
 
+/// View menu: the toolbar's actions, for the document in front.
+private struct ViewCommands: View {
+    @FocusedValue(\.viewActions) private var actions
+
+    var body: some View {
+        let rendered = actions?.rendered == true
+        Button("Rotate Left") { actions?.rotate(-90) }
+            .keyboardShortcut("l")
+            .disabled(!rendered)
+        Button("Rotate Right") { actions?.rotate(90) }
+            .keyboardShortcut("r")
+            .disabled(!rendered)
+        Toggle("Reverse Page Order", isOn: actions?.reversed ?? .constant(false))
+            .disabled(!rendered || actions?.canReverse != true)
+        Divider()
+        Button("Show Info") { actions?.showInfo() }
+            .keyboardShortcut("i")
+            .disabled(actions == nil)
+    }
+}
+
+/// What the View menu can do to the focused document window.
+struct ViewActions {
+    var rendered: Bool
+    var rotate: (Int) -> Void
+    var reversed: Binding<Bool>
+    var canReverse: Bool
+    var showInfo: () -> Void
+}
+
+private struct ViewActionsKey: FocusedValueKey {
+    typealias Value = ViewActions
+}
+
 /// Opens the Export sheet of the focused document window.
 private struct ExportPDFKey: FocusedValueKey {
     typealias Value = () -> Void
 }
 
 extension FocusedValues {
+    var viewActions: ViewActions? {
+        get { self[ViewActionsKey.self] }
+        set { self[ViewActionsKey.self] = newValue }
+    }
+
     var exportPDF: (() -> Void)? {
         get { self[ExportPDFKey.self] }
         set { self[ExportPDFKey.self] = newValue }

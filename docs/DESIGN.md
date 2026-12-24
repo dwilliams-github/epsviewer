@@ -59,6 +59,9 @@ the selected paths) into the shared app-group container, then opens
   removed.
 - Menu command: Make Default Viewer for EPS & PostScript.
 - Rotate Left / Right (⌘L / ⌘R) and Reverse Page Order, see below.
+- Every toolbar button has a menu item. The View menu holds Rotate Left / Right,
+  Reverse Page Order (checked while on) and Show Info (⌘I); the File menu holds
+  Export as PDF. Keyboard shortcuts belong to the menu items.
 
 ### Rotation and page order
 Plotting packages of the time often drew landscape figures sideways on a portrait
