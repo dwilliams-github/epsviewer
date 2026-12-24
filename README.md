@@ -70,6 +70,16 @@ PostScript resources and the standard 35 fonts (URW clones) are compiled into it
 | `scripts/make-icon.swift` | Draws the app icon into `Sources/EPSViewer/Assets.xcassets` |
 | `scripts/eps2pdf-tree.sh` | Stand-alone script, no app needed: convert a folder tree of PS/EPS to PDF (uses Homebrew `gs`) |
 
+## Credits
+
+Designed by David Williams and written with [Claude Code](https://claude.com/claude-code),
+using Anthropic's Claude Opus 5.5: the code, tests, build scripts, icon and
+documentation were developed in conversation, with the design decisions in
+[docs/DESIGN.md](docs/DESIGN.md) made along the way. Commits carry a
+`Co-Authored-By: Claude` line.
+
+PostScript rendering is by [Ghostscript](https://ghostscript.com) (Artifex Software).
+
 ## Licence
 
 EPS Viewer is free software under the GNU Affero General Public License v3 (see
