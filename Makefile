@@ -18,7 +18,7 @@ else
 SIGN_FLAGS = -allowProvisioningUpdates
 endif
 
-.PHONY: all debug release project register clean test check
+.PHONY: all debug release project register clean test check package publish
 
 all: debug
 
@@ -54,6 +54,20 @@ register:
 	             "$(APP_DEBUG)/Contents/PlugIns/RepairAction.appex"
 	# Drop Quick Look's cached extension records (stale after a clean rebuild).
 	qlmanage -r >/dev/null 2>&1; qlmanage -r cache >/dev/null 2>&1
+
+# Signed with Developer ID, notarized and zipped, for other Macs (see scripts/package.sh).
+package: $(GS_LIB)
+	scripts/package.sh
+
+VERSION := $(shell sed -n 's/^ *MARKETING_VERSION: *//p' project.yml | head -1 | tr -d '"')
+RELEASE_ZIP := build/release/EPS-Viewer-$(VERSION).zip
+
+# Publishes the packaged zip as a GitHub Release tagged v$(VERSION).
+publish:
+	@test -f "$(RELEASE_ZIP)" || { echo "Run make package first"; exit 1; }
+	gh release create "v$(VERSION)" "$(RELEASE_ZIP)" "$(RELEASE_ZIP).sha256" \
+		--title "EPS Viewer $(VERSION)" \
+		--notes "Download EPS-Viewer-$(VERSION).zip, unzip it and move EPS Viewer to Applications. Requires macOS 14 or later, Apple silicon or Intel. See docs/USER.md for setup, including turning on the Finder Quick Actions."
 
 clean:
 	rm -rf $(DERIVED)
