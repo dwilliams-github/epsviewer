@@ -70,8 +70,11 @@ xcodebuild -exportArchive -archivePath "$archive" -exportPath "$export_dir" \
 
 step "Check the bundle"
 scripts/check-bundle.sh "$app"
-lipo -archs "$app/Contents/MacOS/EPS Viewer" | grep -q "x86_64" || die "app is not universal"
-codesign -dvv "$app" 2>&1 | grep -q "Authority=Developer ID Application" || die "not signed with Developer ID"
+# (Capture first: with pipefail, grep -q closing the pipe early would count as a failure.)
+archs=$(lipo -archs "$app/Contents/MacOS/EPS Viewer")
+[[ $archs == *x86_64* && $archs == *arm64* ]] || die "app is not universal ($archs)"
+signature=$(codesign -dvv "$app" 2>&1)
+[[ $signature == *"Authority=Developer ID Application"* ]] || die "not signed with Developer ID"
 
 step "Notarize (usually a few minutes)"
 ditto -c -k --keepParent "$app" "$out/notarize.zip"

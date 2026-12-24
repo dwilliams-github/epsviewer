@@ -53,11 +53,11 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.davidwilliams.EPSViewer
         PRODUCT_NAME: EPS Viewer
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon   # drawn by scripts/make-icon.swift
-        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.graphics-design
     info:
       path: Sources/EPSViewer/Info.plist
       properties:
         CFBundleDisplayName: EPS Viewer
+        LSApplicationCategoryType: public.app-category.graphics-design
         EPSAppGroup: $(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer
         CFBundleURLTypes:
           - CFBundleURLName: com.davidwilliams.EPSViewer.batch

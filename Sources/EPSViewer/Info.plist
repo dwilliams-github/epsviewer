@@ -72,6 +72,8 @@
 	<string>1</string>
 	<key>EPSAppGroup</key>
 	<string>$(DEVELOPMENT_TEAM).com.davidwilliams.EPSViewer</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.graphics-design</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>EPS Viewer is free software under the GNU AGPL-3.0. Includes Ghostscript © Artifex Software, Inc.</string>
 </dict>
