@@ -38,10 +38,7 @@ enum WindowFitting {
         let available = CGSize(width: visible.width - 2 * screenMargin,
                                height: visible.height - chrome - 2 * screenMargin)
 
-        let wanted = CGSize(width: pageSize.width + pagePadding, height: pageSize.height + pagePadding)
-        let scale = min(1, available.width / wanted.width, available.height / wanted.height)
-        let content = CGSize(width: max(minimumContentSize.width, (wanted.width * scale).rounded()),
-                             height: max(minimumContentSize.height, (wanted.height * scale).rounded()))
+        let content = contentSize(forPage: pageSize, available: available)
 
         // Keep the window's top-left corner where it is, then pull it back onto the screen.
         let old = window.frame
@@ -53,5 +50,25 @@ enum WindowFitting {
         if frame.maxY > visible.maxY { frame.origin.y = visible.maxY - frame.height }
 
         window.setFrame(frame, display: true, animate: true)
+    }
+
+    /// The window content size for a page: actual size plus padding, scaled down to fit
+    /// `available`. A page too small for the minimum size is scaled up in proportion
+    /// (the view scales the page to fill the window), as far as `available` allows.
+    nonisolated static func contentSize(forPage pageSize: CGSize, available: CGSize) -> CGSize {
+        let wanted = CGSize(width: pageSize.width + pagePadding, height: pageSize.height + pagePadding)
+        let shrink = min(1, available.width / wanted.width, available.height / wanted.height)
+        var size = CGSize(width: wanted.width * shrink, height: wanted.height * shrink)
+
+        // Grow in proportion until both minimums are met, without leaving the screen.
+        let grow = max(1, minimumContentSize.width / size.width, minimumContentSize.height / size.height)
+        let limit = min(available.width / size.width, available.height / size.height)
+        let factor = max(1, min(grow, limit))
+        size = CGSize(width: size.width * factor, height: size.height * factor)
+
+        // Very tall or very wide pages may still miss one minimum: the window then has
+        // spare space beside the page rather than being narrower than the toolbar.
+        return CGSize(width: max(minimumContentSize.width, size.width.rounded()),
+                      height: max(minimumContentSize.height, size.height.rounded()))
     }
 }
