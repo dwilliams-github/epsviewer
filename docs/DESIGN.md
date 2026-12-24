@@ -73,6 +73,9 @@ guessed (Ghostscript's text-direction heuristic finds nothing in such files).
   date, with no public way to invalidate one entry, so a Finder icon can keep its
   old orientation after a rotation. Rejected fix: nudging the modification date
   (dates are left alone). Fresh thumbnails (new copies, other Macs) are correct.
+- Rotating is done in the viewer only. Quick Look shows the saved rotation but has
+  no rotate control: its own button is not offered for EPS, and a control of ours
+  could not save (Quick Look extensions get read-only access to the file).
 
 ### Convert to PDF (Quick Action)
 - Input: the selected files. Folders are not expanded; recursive selection is
