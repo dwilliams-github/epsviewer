@@ -19,6 +19,9 @@ struct DocumentView: View {
     @State private var fitted = false
     /// Clockwise turn shown on screen, for this window only; Export as PDF keeps it.
     @State private var rotation = 0
+    /// Pages shown back to front (old printer drivers printed that way), for this window
+    /// only; Copy and Export keep it.
+    @State private var reversed = false
 
     var body: some View {
         content
@@ -47,6 +50,13 @@ struct DocumentView: View {
                     .disabled(pdfData == nil)
                     .help("Rotate Right (on screen and in exported PDFs; the file is not changed)")
 
+                    Toggle(isOn: Binding(get: { reversed }, set: { setReversed($0) })) {
+                        Label("Reverse Page Order", systemImage: "arrow.up.arrow.down")
+                    }
+                    .toggleStyle(.button)
+                    .disabled(pageCount < 2)
+                    .help("Reverse Page Order (on screen and in copies and exported PDFs; the file is not changed)")
+
                     Button {
                         showingInfo.toggle()
                     } label: {
@@ -54,7 +64,7 @@ struct DocumentView: View {
                     }
                     .keyboardShortcut("i")
                     .popover(isPresented: $showingInfo, arrowEdge: .bottom) {
-                        InfoView(info: document.info, rotation: rotation, log: log)
+                        InfoView(info: document.info, rotation: rotation, reversed: reversed, log: log)
                     }
 
                     Button {
@@ -78,7 +88,7 @@ struct DocumentView: View {
         case .rendering:
             ProgressView("Rendering…")
         case .rendered(let pdf, _, _):
-            PDFKitView(document: pdf, rotation: rotation, figure: { figure })
+            PDFKitView(document: pdf, rotation: rotation, reversed: reversed, figure: { figure })
         case .failed(let message, _):
             ContentUnavailableView("Could Not Render",
                                    systemImage: "exclamationmark.triangle",
@@ -88,7 +98,24 @@ struct DocumentView: View {
 
     /// The figure as shown: Ghostscript's PDF with the on-screen turn built in.
     private var figure: Data? {
-        pdfData.map { PageRotation.apply(rotation, toPDF: $0) }
+        pdfData.map { PageRotation.apply(rotation, reversingPages: reversed, toPDF: $0) }
+    }
+
+    private var pageCount: Int {
+        if case .rendered(let pdf, _, _) = phase { return pdf.pageCount }
+        return 0
+    }
+
+    /// Reverses the pages on screen. The window keeps its size: pages of a document share one.
+    private func setReversed(_ value: Bool) {
+        guard value != reversed, case .rendered(let pdf, _, _) = phase else { return }
+        reversed = value
+        let count = pdf.pageCount
+        for index in 0..<count {
+            guard let page = pdf.page(at: count - 1) else { break }
+            pdf.removePage(at: count - 1)
+            pdf.insert(page, at: index)
+        }
     }
 
     private var pdfData: Data? {
@@ -156,6 +183,7 @@ struct DocumentView: View {
 private struct InfoView: View {
     let info: PostScriptInfo
     let rotation: Int
+    let reversed: Bool
     let log: String
 
     var body: some View {
@@ -172,6 +200,7 @@ private struct InfoView: View {
                     "\(Int($0.width)) × \(Int($0.height)) pt at (\(Int($0.minX)), \(Int($0.minY)))"
                 })
                 row("Rotation", rotation == 0 ? nil : "\(rotation)° clockwise (on screen and in exports)")
+                row("Page order", reversed ? "Reversed (on screen and in exports)" : nil)
             }
             if !log.isEmpty {
                 Divider()

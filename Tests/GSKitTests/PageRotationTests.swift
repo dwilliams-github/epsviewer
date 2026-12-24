@@ -4,7 +4,7 @@ import PDFKit
 import Testing
 @testable import GSKit
 
-@Suite("Rotating pages: built into exported PDFs")
+@Suite("Rotating and reordering pages: built into exported PDFs")
 struct PageRotationTests {
     @Test(arguments: [(0, 0), (90, 90), (360, 0), (450, 90), (-90, 270), (-180, 180), (100, 90)])
     func normalizes(_ input: Int, _ expected: Int) {
@@ -74,7 +74,42 @@ struct PageRotationTests {
         #expect(try #require(rotated.page(at: 0)).string?.contains("Asymmetry") == true)
     }
 
+    // MARK: Page order
+
+    @Test func reversesPageOrder() throws {
+        let pdf = Self.pages([CGSize(width: 100, height: 50), CGSize(width: 30, height: 60), CGSize(width: 70, height: 70)])
+        let reversed = try #require(PDFDocument(data: PageRotation.apply(0, reversingPages: true, toPDF: pdf)))
+        let sizes = (0..<reversed.pageCount).compactMap { reversed.page(at: $0)?.bounds(for: .mediaBox).size }
+        #expect(sizes == [CGSize(width: 70, height: 70), CGSize(width: 30, height: 60), CGSize(width: 100, height: 50)])
+    }
+
+    @Test func reversesAndTurnsTogether() throws {
+        let pdf = Self.pages([CGSize(width: 100, height: 50), CGSize(width: 30, height: 60)])
+        let result = try #require(PDFDocument(data: PageRotation.apply(90, reversingPages: true, toPDF: pdf)))
+        let sizes = (0..<result.pageCount).compactMap { result.page(at: $0)?.bounds(for: .mediaBox).size }
+        #expect(sizes == [CGSize(width: 60, height: 30), CGSize(width: 50, height: 100)])
+    }
+
+    @Test func singlePageReversedIsTheSamePage() throws {
+        let result = try #require(PDFDocument(data: PageRotation.apply(0, reversingPages: true, toPDF: Self.halfBlackPDF())))
+        #expect(result.pageCount == 1)
+        #expect(try #require(result.page(at: 0)).bounds(for: .mediaBox).size == CGSize(width: 100, height: 50))
+    }
+
     // MARK: Helpers
+
+    /// Blank pages of the given sizes, to tell them apart after reordering.
+    static func pages(_ sizes: [CGSize]) -> Data {
+        let data = NSMutableData()
+        let context = CGContext(consumer: CGDataConsumer(data: data as CFMutableData)!, mediaBox: nil, nil)!
+        for size in sizes {
+            var box = CGRect(origin: .zero, size: size)
+            context.beginPage(mediaBox: &box)
+            context.endPage()
+        }
+        context.closePDF()
+        return data as Data
+    }
 
     enum Edge {
         case top, bottom, left, right

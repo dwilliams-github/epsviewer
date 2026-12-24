@@ -58,9 +58,9 @@ the selected paths) into the shared app-group container, then opens
   selected on the page, Copy copies the text. Cut stays disabled: nothing can be
   removed.
 - Menu command: Make Default Viewer for EPS & PostScript.
-- Rotate Left / Right (⌘L / ⌘R), see below.
+- Rotate Left / Right (⌘L / ⌘R) and Reverse Page Order, see below.
 
-### Rotation
+### Rotation and page order
 Plotting packages of the time often drew landscape figures sideways on a portrait
 page and left the reader to turn the paper. Rotation is chosen by the user, never
 guessed (Ghostscript's text-direction heuristic finds nothing in such files).
@@ -71,6 +71,10 @@ guessed (Ghostscript's text-direction heuristic finds nothing in such files).
 - Export as PDF keeps the turn, built into the page (a landscape page, no
   `/Rotate` entry), because programs that place a PDF as a figure do not all
   honour `/Rotate`.
+- Reverse Page Order (a toolbar toggle, for documents of two or more pages) shows
+  the pages back to front, for documents printed that way by old LaserWriter
+  drivers. Like rotation it is for that window only, kept by Copy and Export, and
+  never changes the file.
 - Quick Look, thumbnails and Convert to PDF show the file as stored.
 - Rejected: saving the angle as an extended attribute for Quick Look and Convert
   to follow. A view button that silently changes the file is surprising, and
@@ -109,10 +113,6 @@ references to the files (e.g. FrameMaker documents importing figures by path) ke
 3. Run with progress and Cancel.
 4. Results: counts, failures with Ghostscript's message. Repair records each
    file's previous type code, for undo.
-
-## Open questions
-- Viewer: "reverse page order" for documents printed back to front by old
-  LaserWriter drivers.
 
 ## Later
 - Fallback to macOS fonts for EPS that uses fonts Ghostscript lacks.

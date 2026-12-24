@@ -1,11 +1,11 @@
 import CoreGraphics
 import Foundation
 
-/// Turning pages a quarter turn at a time.
+/// Turning pages a quarter turn at a time, and reversing their order.
 ///
 /// Old plotting packages often drew landscape figures sideways on a portrait page and left
-/// it to the reader to turn the paper. The viewer turns the page on screen only; exporting
-/// builds the turn into the PDF.
+/// it to the reader to turn the paper; old printer drivers often printed documents back to
+/// front. The viewer fixes both on screen only; exporting and copying build them into the PDF.
 public enum PageRotation {
     /// Any multiple of 90 (negative included) as 0, 90, 180 or 270; other values round down to a quarter turn.
     public static func normalized(_ degrees: Int) -> Int {
@@ -14,10 +14,11 @@ public enum PageRotation {
 
     /// Returns a PDF whose pages are turned clockwise by `degrees`, with the rotation built
     /// into the page itself (no /Rotate entry), so every program that imports it sees the
-    /// same thing. Text and line art stay vector. Returns `pdf` unchanged for 0.
-    public static func apply(_ degrees: Int, toPDF pdf: Data) -> Data {
+    /// same thing, and optionally in reverse order. Text and line art stay vector.
+    /// Returns `pdf` unchanged when there is nothing to do.
+    public static func apply(_ degrees: Int, reversingPages: Bool = false, toPDF pdf: Data) -> Data {
         let turn = normalized(degrees)
-        guard turn != 0,
+        guard turn != 0 || reversingPages,
               let provider = CGDataProvider(data: pdf as CFData),
               let source = CGPDFDocument(provider) else { return pdf }
 
@@ -25,7 +26,8 @@ public enum PageRotation {
         guard let consumer = CGDataConsumer(data: output as CFMutableData),
               let context = CGContext(consumer: consumer, mediaBox: nil, nil) else { return pdf }
 
-        for number in 1...max(source.numberOfPages, 1) {
+        let numbers = Array(1...max(source.numberOfPages, 1))
+        for number in reversingPages ? numbers.reversed() : numbers {
             guard let page = source.page(at: number) else { continue }
             let box = page.getBoxRect(.cropBox)
             let total = normalized(Int(page.rotationAngle) + turn)

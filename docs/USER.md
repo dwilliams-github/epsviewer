@@ -86,3 +86,20 @@ landscape plots on a portrait page and expected you to turn the paper).
 then Export as PDF. The exported PDF is properly landscape, so it imports the
 right way up anywhere. The rotation applies to that window only: the original
 file is not changed, and Quick Look and Finder still show it as stored.
+
+## Documents printed back to front
+
+**Symptom:** a multi-page PostScript document starts with its last page (old
+LaserWriter drivers printed in reverse order so the pages came out of the printer
+stacked correctly).
+
+**Fix:** in EPS Viewer, turn on Reverse Page Order (the ↑↓ button in the
+toolbar), then Export as PDF or Copy. The exported PDF has the pages in reading
+order. Like rotation, this applies to that window only and doesn't change the
+file.
+
+## Multi-page documents
+
+EPS Viewer shows all pages of a PostScript document, one below the other: scroll
+down to see them. The window is sized to the first page, so it is easy to miss
+that there are more.

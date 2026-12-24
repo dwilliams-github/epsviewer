@@ -6,6 +6,8 @@ struct PDFKitView: NSViewRepresentable {
     let document: PDFDocument
     /// Changes when the pages are turned, so the view lays them out again.
     var rotation = 0
+    /// Changes when the page order is reversed, so the view lays the pages out again from the top.
+    var reversed = false
     /// The figure as PDF, as shown (turned), for Edit > Copy.
     var figure: () -> Data?
 
@@ -27,14 +29,19 @@ struct PDFKitView: NSViewRepresentable {
         } else if context.coordinator.rotation != rotation {
             view.layoutDocumentView()
             view.autoScales = true
+        } else if context.coordinator.reversed != reversed {
+            view.layoutDocumentView()
+            if let first = document.page(at: 0) { view.go(to: first) }
         }
         context.coordinator.rotation = rotation
+        context.coordinator.reversed = reversed
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     final class Coordinator {
         var rotation = 0
+        var reversed = false
     }
 }
 
