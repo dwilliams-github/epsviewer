@@ -133,7 +133,7 @@ references to the files (e.g. FrameMaker documents importing figures by path) ke
 ## Later
 - Fallback to macOS fonts for EPS that uses fonts Ghostscript lacks.
 - Show the PICT previews stored in classic Mac resource forks (needs no interpreter).
-- Developer ID signing, notarization, GitHub releases, Homebrew cask.
+- Homebrew cask (a tap pointing at the GitHub Release), once releases exist.
 - FrameMaker documents: out of scope here (emulator + print to PostScript).
 
 ## Licence and distribution

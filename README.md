@@ -30,8 +30,30 @@ Requirements: Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 ```sh
 make                 # build Ghostscript once (~2 min), generate the project, build Debug
 make SIGN=adhoc      # same, without a developer certificate (this Mac only)
-make register        # register the Quick Look extensions from the build folder
+make register        # register the Quick Look extensions and Quick Actions from the build folder
 ```
+
+### Releasing
+
+```sh
+make package         # universal Release build, signed with Developer ID, notarized, zipped
+make publish         # GitHub Release v<version> with that zip (public)
+```
+
+`make package` writes `build/release/EPS-Viewer-<version>.zip`; the version is
+`MARKETING_VERSION` in `project.yml`. It needs, once per Mac:
+
+1. A **Developer ID Application** certificate (Account Holder only). Xcode can
+   create it under Settings > Accounts > Manage Certificates; if Xcode refuses,
+   make a certificate signing request in Keychain Access and upload it at
+   developer.apple.com > Certificates, IDs & Profiles.
+2. Notarization credentials in the keychain:
+   `xcrun notarytool store-credentials epsviewer-notary --apple-id YOUR_APPLE_ID --team-id U62T444BU5`,
+   with an app-specific password from account.apple.com.
+
+The first signing asks for keychain access to the key; "Always Allow" stops the
+prompts. The script unregisters its release copies afterwards, so Finder keeps
+using the development build's Quick Actions.
 
 ### Testing
 
