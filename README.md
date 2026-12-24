@@ -7,6 +7,11 @@ stopped supporting in Sonoma. It includes:
   (title, creator, date, bounding box), and exports them to PDF.
 - **Quick Look preview and thumbnail extensions**: space-bar previews and Finder icons
   for EPS and PostScript.
+- **Finder Quick Actions**: *Convert to PDF* (writes a PDF next to each original) and
+  *Repair* (sets the classic Mac `EPSF` type code on old files that macOS reads as text).
+
+Setup and troubleshooting, including turning on the Quick Actions, are in
+[docs/USER.md](docs/USER.md).
 
 Rendering is done by [Ghostscript](https://ghostscript.com), built into the app, so
 nothing else needs installing.
