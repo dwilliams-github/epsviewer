@@ -45,6 +45,8 @@ check:
 	scripts/check-bundle.sh "$(APP_DEBUG)"
 
 register:
+	# macOS caches app icons by the bundle's date, which rebuilding does not change.
+	touch "$(APP_DEBUG)"
 	$(LSREGISTER) -f -R "$(APP_DEBUG)"
 	pluginkit -a "$(APP_DEBUG)/Contents/PlugIns/EPSPreview.appex" \
 	             "$(APP_DEBUG)/Contents/PlugIns/EPSThumbnail.appex" \
